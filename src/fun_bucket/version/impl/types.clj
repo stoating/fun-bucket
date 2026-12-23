@@ -6,17 +6,17 @@
   "Where `path` writes its version: between the text `before` (not blank) and `after`."
   [:map [:path :string] [:before :string] [:after :string]])
 
-(def CheckOptions [:map [:version :string]])
+(def CheckOptions [:map [:version {:description "The version"} :string]])
 
 (def FindOptions
   [:map
-   [:files [:sequential VersionFile]]
-   [:dir {:optional true} t/Dir]])
+   [:files {:description "The files, and the text around the version in each"} [:sequential VersionFile]]
+   [:dir {:optional true :description "The folder the paths are in (default: the current one)"} t/Dir]])
 
 (def WriteOptions
   [:map
-   [:version :string]
-   [:files [:sequential VersionFile]]
-   [:dir {:optional true} t/Dir]])
+   [:version {:description "The new version"} :string]
+   [:files {:description "The files, and the text around the version in each"} [:sequential VersionFile]]
+   [:dir {:optional true :description "The folder the paths are in (default: the current one)"} t/Dir]])
 
 (def FoundVersion [:map [:path :string] [:version :string]])

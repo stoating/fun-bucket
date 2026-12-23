@@ -37,15 +37,15 @@
 
 (def ChecksOptions
   [:map
-   [:checks {:optional true} [:maybe [:sequential Check]]]
-   [:file {:optional true} [:maybe :string]]
-   [:only {:optional true} Only]])
+   [:checks {:optional true :description "The checks"} [:maybe [:sequential Check]]]
+   [:file {:optional true :description "An EDN file holding {:checks [...]}, instead of :checks"} [:maybe :string]]
+   [:only {:optional true :description "The ids of the checks to run (default: all)"} Only]])
 
 (def ReportOptions
   [:map
-   [:checks [:sequential Check]]
-   [:results [:maybe Results]]
-   [:only {:optional true} Only]])
+   [:checks {:description "The checks"} [:sequential Check]]
+   [:results {:description "Their results, as run gives them"} [:maybe Results]]
+   [:only {:optional true :description "The ids of the checks that ran; the others are skipped"} Only]])
 
 (def Row
   "A check's line in the report."

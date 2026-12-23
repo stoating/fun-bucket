@@ -8,17 +8,17 @@
             [fun-bucket.git.impl.types :as types]))
 
 (defn head
-  {:malli/schema [:=> [:cat types/Dir] (t/bucket-of :string)]}
+  {:malli/schema [:=> [:cat types/DirOptions] (t/bucket-of :string)]}
   [{:keys [dir]}]
   (b/stir-in (command/run dir ["rev-parse" "HEAD"]) first))
 
 (defn branch
-  {:malli/schema [:=> [:cat types/Dir] (t/bucket-of :string)]}
+  {:malli/schema [:=> [:cat types/DirOptions] (t/bucket-of :string)]}
   [{:keys [dir]}]
   (b/stir-in (command/run dir ["rev-parse" "--abbrev-ref" "HEAD"]) first))
 
 (defn root
-  {:malli/schema [:=> [:cat types/Dir] (t/bucket-of :string)]}
+  {:malli/schema [:=> [:cat types/DirOptions] (t/bucket-of :string)]}
   [{:keys [dir]}]
   (b/stir-in (command/run dir ["rev-parse" "--show-toplevel"]) first))
 

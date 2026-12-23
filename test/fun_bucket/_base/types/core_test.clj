@@ -24,6 +24,19 @@
       (is (m/validate schema [{}]))
       (is (not (m/validate schema [:x 1]))))))
 
+(deftest option-descriptions
+  (testing "standard: the :description of each option a front door takes, by key"
+    (is (= {:dir "The folder"}
+           (t/option-descriptions [:=> [:cat (t/options [:map [:dir {:optional true :description "The folder"} t/Dir]
+                                                             [:all {:optional true} t/Flag]])]
+                                   t/Bucket]))))
+  (testing "standard: after its positional arguments"
+    (is (= {:body "The body"}
+           (t/option-descriptions [:=> [:cat t/Method :string (t/options [:map [:body {:description "The body"} :any]])]
+                                   t/Bucket]))))
+  (testing "edge: no options"
+    (is (= {} (t/option-descriptions [:=> [:cat (t/options [:map])] t/Bucket])))))
+
 (deftest bucket-of
   (testing "standard: a bucket holding the type, or nil once failed"
     (is (m/validate (t/bucket-of :int) {:id "1" :meta {} :value nil :logs [] :errors []}))

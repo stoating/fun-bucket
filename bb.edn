@@ -9,8 +9,9 @@
   {:doc "Run the tests of the babashka scripts in bb/"
    :requires ([clojure.test :as t]
               [agent-config-test]
-              [lib-tests-test])
-   :task (let [{:keys [fail error]} (t/run-tests 'agent-config-test 'lib-tests-test)]
+              [lib-tests-test]
+              [types-sync-test])
+   :task (let [{:keys [fail error]} (t/run-tests 'agent-config-test 'lib-tests-test 'types-sync-test)]
            (when (pos? (+ fail error))
              (System/exit 1)))}
 
@@ -23,6 +24,16 @@
               [schema-check])
    :task (do (schema-check/instrument!)
              (lib-tests/-main))}
+
+  types:sync
+  {:doc "Write the end of each tool function's docstring from its type: its options, what it returns, the types"
+   :requires ([types-sync])
+   :task (types-sync/-main)}
+
+  types:check
+  {:doc "Fail when a tool function's docstring is stale (bb types:sync updates it)"
+   :requires ([types-sync])
+   :task (types-sync/-main "--check")}
 
   build:cli
   {:doc "Build fb: target/fb.jar and target/fb, the command that runs it (see cli/bb.edn)"

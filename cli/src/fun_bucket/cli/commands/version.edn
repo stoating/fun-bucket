@@ -3,18 +3,18 @@
   :fn fun-bucket.version.core/check
   :doc "Check a version is one: 1.2.0, or 1.2.0-rc.1"
   :args->opts [:version]
-  :spec {:version {:desc "The version"}}}
+  :spec {:version {}}}
 
  {:cmds ["find"]
   :fn fun-bucket.version.core/find-versions
   :doc "The version in each file, between the text around it"
   :spec {:files {:desc "EDN: [{:path \"build.clj\" :before \"(def version \\\"\" :after \"\\\"\"}]" :coerce :edn}
-         :dir {:desc "The folder the paths are in (default: the current one)"}}}
+         :dir {}}}
 
  {:cmds ["write"]
   :fn fun-bucket.version.core/write
   :doc "Set the version in each file, between the text around it"
   :args->opts [:version]
-  :spec {:version {:desc "The new version"}
+  :spec {:version {}
          :files {:desc "EDN: [{:path \"build.clj\" :before \"(def version \\\"\" :after \"\\\"\"}]" :coerce :edn}
-         :dir {:desc "The folder the paths are in (default: the current one)"}}}]
+         :dir {}}}]

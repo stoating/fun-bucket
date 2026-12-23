@@ -17,6 +17,29 @@
     (bt/keyword-options options-map)
     [:? :map]))
 
+(defn- options-map
+  {:malli/schema [:=> [:cat [:vector :any]] [:vector :any]]}
+  [fn-schema]
+  (let [options (-> fn-schema second last)]
+    (if (= :alt (first options))
+      (-> options last second)
+      [:map])))
+
+(defn- described-key
+  {:malli/schema [:=> [:cat [:vector :any]] [:maybe [:tuple :keyword :string]]]}
+  [[k properties]]
+  (when-let [description (and (map? properties) (:description properties))]
+    [k description]))
+
+(defn option-descriptions
+  "The :description of each option a front door's schema ([:=> [:cat ... (options m)] ret]) takes, by key."
+  {:malli/schema [:=> [:cat [:vector :any]] [:map-of :keyword :string]]}
+  [fn-schema]
+  (->> (options-map fn-schema)
+       rest
+       (keep described-key)
+       (into {})))
+
 (defn bucket-of
   "A Bucket holding a `value`, or nil once it failed."
   {:malli/schema [:=> [:cat :any] [:vector :any]]}
@@ -101,11 +124,11 @@
 
 (def CheckPathsOptions
   [:map
-   [:paths Paths]
-   [:root {:optional true} [:maybe :string]]
-   [:exist {:optional true} Flag]])
+   [:paths {:description "The paths"} Paths]
+   [:root {:optional true :description "The folder they are in (default: the current one)"} [:maybe :string]]
+   [:exist {:optional true :description "Each must be there too"} Flag]])
 
-(def EdnOptions [:map [:path :string]])
+(def EdnOptions [:map [:path {:description "The file"} :string]])
 
 (def Found
   "What reading a secret found: the secret, or why not."

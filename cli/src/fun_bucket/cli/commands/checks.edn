@@ -3,7 +3,7 @@
   :fn fun-bucket.checks.core/run
   :doc "Run checks, each a command, all of them even after one failed"
   :args->opts {:rest :only}
-  :spec {:only {:desc "The ids of the checks to run (default: all)" :coerce []}
+  :spec {:only {:coerce []}
          :file {:desc "An EDN file holding {:checks [{:id :name :run [program & args]}]}"}
          :checks {:desc "EDN: [{:id :lint :run [\"clj-kondo\" \"--lint\" \"src\"]}]" :coerce :edn}}}
 
@@ -11,6 +11,6 @@
   :fn fun-bucket.checks.core/check
   :doc "The checks that would run, without running them"
   :args->opts {:rest :only}
-  :spec {:only {:desc "The ids of the checks (default: all)" :coerce []}
+  :spec {:only {:coerce []}
          :file {:desc "An EDN file holding {:checks [...]}"}
          :checks {:desc "EDN: [{:id ... :run [...]}]" :coerce :edn}}}]

@@ -65,10 +65,12 @@ cli/                    fb, the command line: its own babashka project (cli/bb.e
   test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
 docs/                   for users: git.md, github.md, files.md, version.md, checks.md (the commands, in the CLI
                         and in Clojure), secrets.md, output.md (formats, files, --trace)
-bb/                     babashka scripts for developers (agent_config, lib_tests); bb.edn runs them
+bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
+                        function's docstring, from its type); bb.edn runs them
 build.clj               the library jar and the Clojars deploy (`clojure -T:build jar|deploy`)
 .github/workflows/      test.yml (CI: flow-bucket's checks flow)
-.github/flow/           checks.edn (the checks CI runs: both test suites, the CLI's tests and build, the bb/ tests, lint)
+.github/flow/           checks.edn (the checks CI runs: both test suites, the CLI's tests and build, the bb/ tests,
+                        the docstrings in step with the types, lint)
 ```
 
 Rules for the layout:
@@ -125,7 +127,10 @@ Except for docstrings: unlike bucket, fun-bucket keeps them short and
 lets the code speak. One line per namespace; at most one line for a
 public function whose name doesn't say it; none for private helpers,
 unless there is a non-obvious why (`{:trace false}` because it holds the
-token). No option lists (they are in `docs/`).
+token). A tool's front door is the exception: each public function has a
+line of prose, and below it, from an `Options:` line on, a part `bb
+types:sync` writes from its type (see Types); don't write option lists by
+hand.
 
 Types: fun-bucket is typed, as bucket is: every function, private ones
 too, carries `{:malli/schema [:=> [:cat args...] ret]}`, written as plain
@@ -141,6 +146,22 @@ tests run with every typed function instrumented (`clojure -M:test` and `bb
 test:lib`); `every-function-is-typed` fails for a function without one.
 What a `{:trace false}` function was given or returned is never shown when
 it breaks its type. flow-bucket, which uses fun-bucket, is not typed.
+
+The options types are where an option is described: each key of a front
+door's options map carries a `:description` (`[:dir {:optional true
+:description "The repository's directory (default: the current one)"}
+t/Dir]`), in words that read well in Clojure and on the command line.
+From them and the front door's schema, `bb types:sync` (bb/types_sync.clj)
+writes the end of each docstring of `src/fun_bucket/<tool>/core.clj`: the
+options (the required ones marked), what it returns, and every named type
+those use, all the way down. It reads the source, so types keep their
+names; two types of one name in one docstring fail it (rename one). It
+fails too for an option without a `:description` or a public function
+without a docstring. After changing a front door or an options type, run
+`bb types:sync`; `bb types:check` (CI) fails when a docstring is stale.
+`fb <command> --help` shows the same `:description` for an option whose
+row gives no `:desc`; a row keeps `:desc` only for the command line's own
+words (`--into`, "again for more", an EDN example).
 
 ## Working on it
 
@@ -169,7 +190,8 @@ bash, so they don't depend on the platform's shell.
 - Docs: the README has only the three examples (a command, the same with
   --trace, a function in code) and links; what each command and option
   does is in `docs/`. A new command or option updates its page there, and
-  examples show output from a real run.
+  examples show output from a real run. The function's docstring comes
+  from its type: `bb types:sync`.
 - The devenv setup and bb/ scripts are copies of bucket's. A fix to them
   probably belongs in all three repositories.
 - CI: `.github/workflows/test.yml` calls flow-bucket's reusable checks

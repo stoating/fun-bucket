@@ -3,7 +3,8 @@
 ;;   :fn          called with the options as keyword args; returns a bucket
 ;;   :doc         one line for the help
 ;;   :args->opts  where positional words go: [:key :value], or {:rest :paths}
-;;   :spec        babashka.cli options
+;;   :spec        babashka.cli options; an option's help is its :description in the
+;;                function's type, unless the row gives a :desc (CLI words: --flags, again)
 ;;   :needs       checked before :fn's namespace is loaded:
 ;;                {:env [...] :programs [...] :deps {lib coord}}
 [{:word "git"     :commands "fun_bucket/cli/commands/git.edn"}

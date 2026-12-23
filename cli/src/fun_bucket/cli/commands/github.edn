@@ -3,33 +3,33 @@
   :fn fun-bucket.github.core/api
   :doc "Call any GitHub REST API path: fb github api /repos/owner/name"
   :args->opts [:path]
-  :spec {:path {:desc "The path after the API's address"}
-         :method {:desc "GET, POST, PATCH, PUT or DELETE" :default "GET"}
-         :body {:desc "The request body, as JSON"}
+  :spec {:path {}
+         :method {}
+         :body {}
          :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
 
  {:cmds ["issue" "create"]
   :fn fun-bucket.github.core/create-issue
   :doc "Open an issue: fb github issue create --repo owner/name --title ..."
-  :spec {:title {:desc "The title" :alias :t}
-         :body {:desc "The description, Markdown" :alias :b}
+  :spec {:title {:alias :t}
+         :body {:alias :b}
          :labels {:desc "A label (give it again for more)" :alias :l :coerce []}
          :assignees {:desc "A login to assign (give it again for more)" :alias :a :coerce []}
-         :repo {:desc "owner/name (default: GITHUB_REPOSITORY)" :alias :R}
+         :repo {:alias :R}
          :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
 
  {:cmds ["output"]
   :fn fun-bucket.github.core/set-output
   :doc "Set a step output, in a GitHub Actions run: fb github output name value"
   :args->opts [:name :value]
-  :spec {:name {:desc "The output's name"}
-         :value {:desc "Its value (any text, newlines too)"}}}
+  :spec {:name {}
+         :value {}}}
 
  {:cmds ["summary"]
   :fn fun-bucket.github.core/add-summary
   :doc "Add Markdown to the run's summary, in a GitHub Actions run"
   :args->opts [:text]
-  :spec {:text {:desc "The Markdown"}}}
+  :spec {:text {}}}
 
  {:cmds ["run-info"]
   :fn fun-bucket.github.core/run-info
