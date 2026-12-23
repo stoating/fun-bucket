@@ -1,4 +1,6 @@
-{:deps {io.github.stoating/bucket {:local/root "../bucket"}
+;; bucket by commit until the release after 0.1.0 is on Clojars (then :mvn/version)
+{:deps {io.github.stoating/bucket {:git/url "https://github.com/stoating/bucket.git"
+                                   :git/sha "fc5dc91ed1d8d91cb0ad2001ff2ce4b34a00c134"}
         org.babashka/http-client  {:mvn/version "0.4.27"}
         org.clojure/clojure       {:mvn/version "1.12.8"}}
 
