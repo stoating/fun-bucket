@@ -17,4 +17,12 @@
   :args->opts [:version]
   :spec {:version {}
          :files {:desc "EDN: [{:path \"build.clj\" :before \"(def version \\\"\" :after \"\\\"\"}]" :coerce :edn}
-         :dir {}}}]
+         :dir {}}}
+
+ {:cmds ["published"]
+  :fn fun-bucket.version.core/published
+  :doc "Whether a library's version is on Clojars (or another Maven repository): fb version published io.github.stoating/bucket 0.2.0"
+  :args->opts [:library :version]
+  :spec {:library {}
+         :version {}
+         :repository-url {}}}]

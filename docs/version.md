@@ -14,6 +14,7 @@ dash: `1.2.0-rc.1`.
 | `fb version check <version>` | The version, when it is one | |
 | `fb version find` | The version in each file | `--files` (EDN, below), `--dir` (where the paths are) |
 | `fb version write <version>` | Sets the version in each file; the files that changed are the value | `--files`, `--dir` |
+| `fb version published <group/artifact> <version>` | Whether that version is on Clojars: `true` or `false` (its pom is there; any answer but found or not found fails) | `--repository-url` (another Maven repository) |
 
 `--files` is a vector of `{:path :before :after}`; a file can be in it more
 than once, for each place it writes the version.
@@ -47,4 +48,5 @@ isn't there, or is a link), it fails and changes nothing.
 (version/check :version "0.3.0")                        ; value: "0.3.0"
 (version/find-versions :files version-files)            ; value: [{:path "build.clj" :version "0.2.0"} ...]
 (version/write :version "0.3.0" :files version-files)   ; value: ["build.clj" "README.md"]
+(version/published :library "io.github.stoating/bucket" :version "0.2.0")   ; value: true
 ```

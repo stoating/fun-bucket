@@ -49,8 +49,9 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
                         workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
   files/core.clj        front door: check-paths, copy (never through links), empty-dir, read-edn
   files/impl/           copying (copy, empty-dir), types
-  version/core.clj      front door: check, find-versions, write (a version between markers in files)
-  version/impl/         files, types
+  version/core.clj      front door: check, find-versions, write (a version between markers in files), published
+                        (whether a library's version is on Clojars)
+  version/impl/         files, repository (a Maven repository: the version's pom there), types
   checks/core.clj       front door: check, run (every check, results kept when one fails), table, report
   checks/impl/          plan (which checks), running, report, types
 test/                   mirrors src (front-door tests check options; the parts' tests the behaviour)

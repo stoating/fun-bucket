@@ -9,7 +9,7 @@
             ["github" "api"] ["github" "issue" "create"] ["github" "output"] ["github" "summary"] ["github" "run-info"]
             ["github" "workflow-commit"]
             ["files" "check-paths"] ["files" "copy"] ["files" "empty-dir"] ["files" "read-edn"]
-            ["version" "check"] ["version" "find"] ["version" "write"]
+            ["version" "check"] ["version" "find"] ["version" "write"] ["version" "published"]
             ["checks" "run"] ["checks" "check"]
             ["secret" "check"] ["secret" "sources"]]
            (map :cmds (commands/commands)))))

@@ -20,3 +20,10 @@
    [:dir {:optional true :description "The folder the paths are in (default: the current one)"} t/Dir]])
 
 (def FoundVersion [:map [:path :string] [:version :string]])
+
+(def PublishedOptions
+  [:map
+   [:library {:description "The library, group/artifact: io.github.stoating/bucket"} :string]
+   [:version {:description "The version"} :string]
+   [:repository-url {:optional true :description "The Maven repository (default: Clojars, https://repo.clojars.org)"}
+    [:maybe :string]]])

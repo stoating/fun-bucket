@@ -3,6 +3,7 @@
   (:require [fun-bucket.-base.input.core :as input]
             [fun-bucket.-base.types.core :as t]
             [fun-bucket.version.impl.files :as files]
+            [fun-bucket.version.impl.repository :as repository]
             [fun-bucket.version.impl.types :as types]))
 
 (defn check
@@ -73,3 +74,22 @@
   {:malli/schema [:=> [:cat (t/options types/WriteOptions)] (t/bucket-of [:vector :string])]}
   [& args]
   (files/write (input/options "version/write" #{:version :files :dir} args)))
+
+(defn published
+  "Whether the :version of the :library is in a Maven repository (Clojars by default): true or false.
+
+   Options:
+   - :library         The library, group/artifact: io.github.stoating/bucket (required)
+   - :version         The version (required)
+   - :repository-url  The Maven repository (default: Clojars, https://repo.clojars.org)
+
+   Returns: a bucket of :boolean
+
+   Types:
+   ```clojure
+   ;; PublishedOptions
+   [:map [:library :string] [:version :string] [:repository-url {:optional true} [:maybe :string]]]
+   ```"
+  {:malli/schema [:=> [:cat (t/options types/PublishedOptions)] (t/bucket-of :boolean)]}
+  [& args]
+  (repository/published (input/options "version/published" #{:library :version :repository-url} args)))
