@@ -30,6 +30,10 @@ permissions:
 
 jobs:
   checks:
+    # id-token: write lets flow-bucket see which commit of it runs
+    permissions:
+      contents: read
+      id-token: write
     uses: stoating/flow-bucket/.github/workflows/checks.yml@main
     with:
       config: .github/flow/checks.edn
