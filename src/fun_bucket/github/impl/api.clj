@@ -3,9 +3,12 @@
   (:require [bucket :as b]
             [clojure.string :as str]
             [fun-bucket.-base.http.core :as http]
-            [fun-bucket.github.impl.client :as client]))
+            [fun-bucket.-base.types.core :as t]
+            [fun-bucket.github.impl.client :as client]
+            [fun-bucket.github.impl.types :as types]))
 
 (defn call
+  {:malli/schema [:=> [:cat types/ApiOptions] t/Bucket]}
   [{:keys [path method body] :or {method "GET"} :as options}]
   (let [method-key (-> method str/lower-case keyword)
         passed (select-keys options [:token :api-url])]

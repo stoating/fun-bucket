@@ -100,8 +100,11 @@ result holds git's error.
 
 ## Documentation
 
-- [git](docs/git.md): add, diff, config, commit, push
-- [GitHub](docs/github.md): issues and any REST API call; the token
+- [git](docs/git.md): add, diff, config, commit (as a committer), push, tag; head, branch, root, status, tag-exists
+- [GitHub](docs/github.md): issues and any REST API call; the token; step outputs, the run's summary and run info in GitHub Actions
+- [Files](docs/files.md): paths kept inside a folder, copying folders (never through links), emptying one, reading EDN
+- [Versions](docs/version.md): checking a version, finding and setting it in files
+- [Checks](docs/checks.md): running a list of commands, all of them, and reporting how they went
 - [Secrets](docs/secrets.md): tokens from the environment, git's credential helper, the Linux keyring, the macOS Keychain or Windows Credential Manager
 - [Output](docs/output.md): formats (text, JSON lines, Elastic, OpenTelemetry), files, `--trace`
 

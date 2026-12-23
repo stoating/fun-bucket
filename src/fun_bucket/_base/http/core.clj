@@ -5,9 +5,11 @@
             [bucket.core.type :as type]
             [bucket.log.secret :as secret]
             [cheshire.core :as json]
-            [fun-bucket.-base.http.impl.response :as response]))
+            [fun-bucket.-base.http.impl.response :as response]
+            [fun-bucket.-base.types.core :as t]))
 
 (defn- build-request
+  {:malli/schema [:=> [:cat t/Method :string t/RequestOptions] t/Request]}
   [method url {:keys [headers body query token]}]
   (cond-> {:method method
            :uri url
@@ -19,7 +21,8 @@
 
 (defn- authorize
   "Reveals the token into the header: kept out of traces."
-  {:trace false}
+  {:trace false
+   :malli/schema [:=> [:cat t/Request] :map]}
   [request]
   (let [request-token (:token request)]
     (cond-> (dissoc request :token)
@@ -28,6 +31,7 @@
 
 (defn send-request
   "The only network access; tests replace it."
+  {:malli/schema [:=> [:cat t/Request] t/Response]}
   [request]
   (-> (http/request (-> request
                         authorize
@@ -38,6 +42,7 @@
   "A bucket of the parsed answer to `method` `url`. Options: :headers, :body
    (sent as JSON), :query, :token (marked secret; sent as a Bearer token),
    :label (the call in the log; default the url)."
+  {:malli/schema [:=> [:cat t/Method :string t/RequestOptions] t/Bucket]}
   [method url options]
   (let [label (or (:label options) url)
         [answer failure] (type/attempt (fn [] (send-request (build-request method url options))))]
@@ -47,7 +52,8 @@
 
 (defn json-text
   "A bucket of JSON `text` as data; nil gives nil."
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat [:maybe :string]] t/Bucket]}
   [text]
   (if (nil? text)
     (b/grab nil)

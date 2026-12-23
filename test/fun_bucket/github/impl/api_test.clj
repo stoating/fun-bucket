@@ -23,4 +23,10 @@
                                    (fn [] (api/call {:path "/x"})))]
       (is (= [:info :warning] (mapv :level (:logs result))))))
   (testing "a path is required"
-    (is (b/failed? (api/call {})))))
+    (is (b/failed? (api/call {}))))
+  (testing "edge: a path naming another host is refused, the token isn't sent"
+    (let [[result requests] (fake/answering {"GITHUB_TOKEN" "t0ken"}
+                                            (fn [_] {:status 200 :body "{}"})
+                                            (fn [] (api/call {:path "@attacker.example/x"})))]
+      (is (b/failed? result))
+      (is (empty? requests)))))

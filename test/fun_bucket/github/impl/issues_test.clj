@@ -1,5 +1,6 @@
 (ns fun-bucket.github.impl.issues-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [bucket.log.secret :as secret]
+            [clojure.test :refer [deftest is testing]]
             [fun-bucket.helpers.fake-github :as fake]
             [fun-bucket.github.impl.issues :as issues]))
 
@@ -27,9 +28,9 @@
          (@#'issues/opened {:number 3 :title "t" :state "open" :html_url "https://x/3" :id 99}))))
 
 (deftest problems
-  (is (= [] (@#'issues/problems "o/r" "t" "token")))
+  (is (= [] (@#'issues/problems "o/r" "t" (secret/mark "token"))))
   (is (= ["github issue create: give the repository as owner/name (:repo, or GITHUB_REPOSITORY); got nope"]
-         (@#'issues/problems "nope" "t" "token")))
-  (is (= ["github issue create: give a :title"] (@#'issues/problems "o/r" "" "token")))
+         (@#'issues/problems "nope" "t" (secret/mark "token"))))
+  (is (= ["github issue create: give a :title"] (@#'issues/problems "o/r" "" (secret/mark "token"))))
   (is (= ["github issue create: no token: set GITHUB_TOKEN, or read one with --credential-source source:key"]
          (@#'issues/problems "o/r" "t" nil))))

@@ -6,6 +6,9 @@
 ;;   :spec        babashka.cli options
 ;;   :needs       checked before :fn's namespace is loaded:
 ;;                {:env [...] :programs [...] :deps {lib coord}}
-[{:word "git"    :commands "fun_bucket/cli/commands/git.edn"}
- {:word "github" :commands "fun_bucket/cli/commands/github.edn"}
- {:word "secret" :commands "fun_bucket/cli/commands/secret.edn"}]
+[{:word "git"     :commands "fun_bucket/cli/commands/git.edn"}
+ {:word "github"  :commands "fun_bucket/cli/commands/github.edn"}
+ {:word "files"   :commands "fun_bucket/cli/commands/files.edn"}
+ {:word "version" :commands "fun_bucket/cli/commands/version.edn"}
+ {:word "checks"  :commands "fun_bucket/cli/commands/checks.edn"}
+ {:word "secret"  :commands "fun_bucket/cli/commands/secret.edn"}]

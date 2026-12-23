@@ -5,27 +5,32 @@
             [bucket.log :as log]
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
-            [clojure.string :as str]))
+            [clojure.string :as str]
+            [fun-bucket.-base.types.core :as t]))
 
 (defn flag
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat t/Flag :string] [:maybe [:vector :string]]]}
   [on? text]
   (when on? [text]))
 
 (defn option
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat :string [:maybe :string]] [:maybe [:vector :string]]]}
   [text value]
   (when (some? value) [text value]))
 
 (defn after-dashes
   "Args after --, so none is read as an option."
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat [:maybe t/Paths]] [:maybe [:vector :string]]]}
   [args]
   (when (seq args)
     (into ["--"] args)))
 
 (defn installed?
   "True when `program` is an executable file on PATH."
+  {:malli/schema [:=> [:cat :string] :boolean]}
   [program]
   (->> (str/split (or (System/getenv "PATH") "") (re-pattern java.io.File/pathSeparator))
        (remove str/blank?)
@@ -35,13 +40,15 @@
        boolean))
 
 (defn- shell-word
+  {:malli/schema [:=> [:cat :string] :string]}
   [arg]
   (if (re-find #"[\s\"']" arg)
     (pr-str arg)
     arg))
 
 (defn command-line
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat t/Command] :string]}
   [command]
   (->> command
        (map shell-word)
@@ -49,23 +56,27 @@
        (str "$ ")))
 
 (defn output-lines
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat [:maybe :string]] t/Lines]}
   [text]
   (if (str/blank? text)
     []
     (str/split-lines (str/trimr text))))
 
 (defn- log-lines
+  {:malli/schema [:=> [:cat t/Bucket t/Lines] t/Bucket]}
   [bucket lines]
   (reduce log/info bucket lines))
 
 (defn- failure-message
+  {:malli/schema [:=> [:cat t/Command :int :string :string] :string]}
   [command exit out err]
   (let [said (str/trim (if (str/blank? err) out err))]
     (str (first command) " " (second command) " exited with " exit
          (if (str/blank? said) "" (str ": " said)))))
 
 (defn- finished
+  {:malli/schema [:=> [:cat t/Command t/Ran] (t/bucket-of t/Lines)]}
   [command {:keys [exit out err]}]
   (let [started (log/info (b/grab nil) (command-line command))]
     (if (zero? exit)
@@ -79,6 +90,7 @@
                        :err err}))))
 
 (defn- not-started
+  {:malli/schema [:=> [:cat t/Command t/Thrown] (t/bucket-of t/Lines)]}
   [command failure]
   (-> (b/grab nil)
       (log/info (command-line command))
@@ -89,6 +101,7 @@
 
 (defn run
   "Runs `command` (program and args, no shell) in `dir` (nil: here)."
+  {:malli/schema [:=> [:cat t/Command t/Dir] (t/bucket-of t/Lines)]}
   [command dir]
   (let [[result failure] (type/attempt (fn [] (apply shell/sh (concat command (when dir [:dir dir])))))]
     (if failure

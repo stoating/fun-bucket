@@ -31,9 +31,9 @@
              (-> (http/request :get "https://h/x" {}) :errors first :message))))))
 
 (deftest authorize
-  (is (= {:headers {"Accept" "x" "Authorization" "Bearer t"}}
-         (@#'http/authorize {:headers {"Accept" "x"} :token (secret/mark "t")})))
-  (is (= {:headers {}} (@#'http/authorize {:headers {}})))
+  (is (= {:method :get :uri "https://h/x" :headers {"Accept" "x" "Authorization" "Bearer t"}}
+         (@#'http/authorize {:method :get :uri "https://h/x" :headers {"Accept" "x"} :token (secret/mark "t")})))
+  (is (= {:method :get :uri "https://h/x" :headers {}} (@#'http/authorize {:method :get :uri "https://h/x" :headers {}})))
   (is (false? (:trace (meta #'http/authorize)))))
 
 (deftest json-text

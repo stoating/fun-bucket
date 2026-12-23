@@ -46,6 +46,42 @@ fb github api /repos/owner/name/issues --method POST --body '{"title": "x"}'
 {:number 1, :title "...", :state "open", :url "https://github.com/stoating/fun-bucket/issues/1"}
 ```
 
+## In a GitHub Actions run
+
+Three commands talk to the run itself, not the API, and need no token:
+
+| Command | Does |
+|---|---|
+| `fb github output <name> <value>` | Sets a step output (`steps.<id>.outputs.<name>` for the steps after it). Any text, newlines too: each value goes between delimiters, so no value can end itself or set another output. |
+| `fb github summary <markdown>` | Adds Markdown to the run's summary page. |
+| `fb github run-info` | Where this runs: the repository and commit, and on GitHub Actions the run, its address, workflow, job, ref and runner. |
+
+Off GitHub Actions (no `GITHUB_OUTPUT` or `GITHUB_STEP_SUMMARY`), `output`
+and `summary` write nothing and say so in the log; they don't fail, so a
+workflow runs the same on your machine:
+
+```
+$ fb github output tag v0.3.0
+... INFO    :{:not-written "step outputs",
+              :because "GITHUB_OUTPUT is not set: not running on GitHub Actions"}
+
+=== Bucket Value ===
+nil
+
+$ fb github run-info
+
+=== Bucket Value ===
+{:repository "local",
+ :sha "a048f34e72b4661065e04b3474635d5b1d30dbf0",
+ :short-sha "a048f34",
+ :bb "1.13.229",
+ :java "25.0.5.1"}
+```
+
+In Clojure: `(github/set-output :outputs {:tag "v0.3.0" :notes "..."})` (or
+`:name` and `:value`), `(github/add-summary :text "## Done")`,
+`(github/run-info)`.
+
 ## In Clojure
 
 ```clojure

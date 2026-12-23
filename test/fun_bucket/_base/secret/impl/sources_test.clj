@@ -7,6 +7,7 @@
             [fun-bucket.helpers.secret-store :as store]
             [fun-bucket.-base.input.core :as input]
             [fun-bucket.-base.secret.impl.sources :as sources]
+            [fun-bucket.-base.secret.impl.windows :as windows]
             [fun-bucket.helpers.test-dirs :as dirs]))
 
 (defn- error-message [bucket]
@@ -69,7 +70,8 @@
   (let [[result [[command options]]] (answering {:exit 0 :out "s3cret" :err ""}
                                                 (fn [] (sources/from-windows "fun-bucket-github")))]
     (is (= ["powershell.exe" "-NoProfile" "-NonInteractive" "-Command" "-"] command))
-    (is (str/includes? (:in options) "Read('fun-bucket-github')"))
+    (is (= windows/script (:in options)))
+    (is (= "fun-bucket-github" (get-in options [:env "FUN_BUCKET_CREDENTIAL"])))
     (is (= "s3cret" (secret/reveal (:value result))))))
 
 (deftest read-secret

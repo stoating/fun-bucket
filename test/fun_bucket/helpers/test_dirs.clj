@@ -23,3 +23,8 @@
       (write-files! dir files)
       (f (str dir))
       (finally (delete-tree dir)))))
+
+(defn link!
+  "Makes `link` a symbolic link to `target`."
+  [link target]
+  (Files/createSymbolicLink (.toPath (io/file link)) (.toPath (io/file target)) (make-array FileAttribute 0)))

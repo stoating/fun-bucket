@@ -21,5 +21,5 @@
   (is (= {"a.b" "1" "c" "x=y"} (settings/settings-map ["a.b=0" "a.b=1" "c=x=y"]))))
 
 (deftest unset-exit?
-  (is (settings/unset-exit? {:exit 1}))
-  (is (not (settings/unset-exit? {:exit 128}))))
+  (is (settings/unset-exit? {:kind :reported :message "x" :exit 1}))
+  (is (not (settings/unset-exit? {:kind :reported :message "x" :exit 128}))))

@@ -12,6 +12,11 @@ never reimplements the tool or keeps state of its own. Each one can be run from 
 command line or required from another project. It is published to Clojars
 as `io.github.stoating/fun-bucket`.
 
+It is the tooling library of the bucket family: bucket is the foundation
+it builds on, and flow-bucket (CI workflows) is made of its functions with
+small glue between them. A function a workflow would need again belongs
+here, as a tool, not in a flow.
+
 The maintainer is shaping the structure as it grows: ask before adding a
 new kind of thing (a new top-level directory, a new way of declaring tools).
 
@@ -20,28 +25,46 @@ new kind of thing (a new top-level directory, a new way of declaring tools).
 ```
 src/fun_bucket/           no loose files; in a concept's directory only core.clj (the front door), internals in impl/
   _base/                the standard, reusable pieces every tool builds on (the _ keeps it first)
+    types/core.clj      the types every tool shares (Dir, Lines, Secret, ...; options, bucket-of)
     input/core.clj      options (keyword args, checked), environment ({:trace false})
     program/core.clj    run any program as a bucket; flag, option, after-dashes to build its args; installed?
     http/core.clj       call a JSON API as a bucket (request, json-text); the token's last stop (authorize)
     http/impl/          response: the answer as a bucket (value, log line, errors)
+    path/core.clj       paths kept inside a folder: relative-path?, path-problem (links), check-paths, file-tree
+    edn/core.clj        read-edn: an EDN file as a bucket
     secret/core.clj     lookup ("source:key", always marked secret): reading secrets, for any tool
     secret/impl/        reference (parsing), sources (env, git-credential, keyring, keychain, windows;
                         raw text only in {:trace false} fns), windows (the PowerShell that calls CredRead)
-  git/core.clj          front door: add, diff, config, commit, push
-  git/impl/             command (running git), changes (add, diff), settings (config), history (commit, push)
-  github/core.clj       front door: request, api, create-issue; reads :credential-source
+  git/core.clj          front door: add, diff, config, commit, push, tag; head, branch, root, status, tag-exists
+  git/impl/             command (running git), changes (add, diff), settings (config), history (commit as a
+                        committer, tag, push), state (head, branch, root, status, tag-exists), types
+  github/core.clj       front door: request, api, create-issue (reads :credential-source); set-output,
+                        add-summary, run-info (GitHub Actions, from inside a run)
   secret/core.clj       front door of `fb secret`: check (found, never shown), sources (which work here)
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
-                        _base http), api (any call from text), issues
+                        _base http), api (any call from text), issues, actions (outputs, summary, run info), types
+  files/core.clj        front door: check-paths, copy (never through links), empty-dir, read-edn
+  files/impl/           copying (copy, empty-dir), types
+  version/core.clj      front door: check, find-versions, write (a version between markers in files)
+  version/impl/         files, types
+  checks/core.clj       front door: check, run (every check, results kept when one fails), table, report
+  checks/impl/          plan (which checks), running, report, types
 test/                   mirrors src (front-door tests check options; the parts' tests the behaviour)
+  schema_check.clj      checks every call of a typed function against its type while the tests run (misusing: on
+                        purpose, unchecked)
   fun_bucket/helpers/   fake_github (an in-memory GitHub), test_dirs, test_repos (real git repositories and bare
                         remotes), secret_store (a throwaway git credential store)
 cli/                    fb, the command line: its own babashka project (cli/bb.edn), depending on the library
   src/fun_bucket/cli/core.clj          the runner: finds the command, parses, checks needs, loads the tool (traced with --trace), spills
-  src/fun_bucket/cli/commands.edn      each top-level word (git, github, secret) and the file of its commands, in help order
-  src/fun_bucket/cli/commands/         git.edn, github.edn, secret.edn: one row per command
-  test/fun_bucket/cli/                 the CLI's tests (they reuse test/'s helpers)
-docs/                   for users: git.md, github.md (the commands, in the CLI and in Clojure), secrets.md, output.md (formats, files, --trace)
+  src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
+                                       needs, tracing (what --trace records), output (spill with fb's options)
+  src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret) and the file
+                                       of its commands, in help order
+  src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn: one row
+                                       per command
+  test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
+docs/                   for users: git.md, github.md, files.md, version.md, checks.md (the commands, in the CLI
+                        and in Clojure), secrets.md, output.md (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests); bb.edn runs them
 build.clj               the library jar and the Clojars deploy (`clojure -T:build jar|deploy`)
 .github/workflows/      test.yml (CI: flow-bucket's checks flow)
@@ -102,7 +125,22 @@ Except for docstrings: unlike bucket, fun-bucket keeps them short and
 lets the code speak. One line per namespace; at most one line for a
 public function whose name doesn't say it; none for private helpers,
 unless there is a non-obvious why (`{:trace false}` because it holds the
-token). No option lists (they are in `docs/`) and no `:malli/schema`.
+token). No option lists (they are in `docs/`).
+
+Types: fun-bucket is typed, as bucket is: every function, private ones
+too, carries `{:malli/schema [:=> [:cat args...] ret]}`, written as plain
+data, so the library needs malli only for its tests. A tool's own types
+(its options, what it returns) are in its `impl/types.clj`, the shared ones
+in `_base/types/core.clj`, over bucket's (`bucket.types`). A front door's
+schema takes `(t/options types/TheOptions)`, the keyword arguments of that
+map, and returns `(t/bucket-of value)`. A type says what a function is for:
+a value it checks itself and fails on gracefully (a check without an `:id`,
+a missing `:name`) is still outside its type, and a test that gives one
+wraps the call in `misusing`. Never widen a type to make a test pass. The
+tests run with every typed function instrumented (`clojure -M:test` and `bb
+test:lib`); `every-function-is-typed` fails for a function without one.
+What a `{:trace false}` function was given or returned is never shown when
+it breaks its type. flow-bucket, which uses fun-bucket, is not typed.
 
 ## Working on it
 
@@ -138,7 +176,7 @@ bash, so they don't depend on the platform's shell.
   workflow; the checks are listed in `.github/flow/checks.edn` (a new check
   is a line there). Run them locally with
   `bb --config ../flow-bucket/bb.edn flow start checks .github/flow/checks.edn`,
-  then `... flow checks/run` and `... flow checks/report`. The flow pins the
+  then `... flow checks/01-run` and `... flow checks/02-report`. The flow pins the
   Clojure CLI and babashka to the versions in `devenv.lock`: when devenv
   updates them, set the new versions in `.github/flow/checks.edn`
   (`:tools {:clojure-cli ... :bb ...}`, over flow-bucket's defaults).

@@ -4,7 +4,8 @@
 
 (defn options
   "The keyword args of public function `fn-name` as a map; unknown keys throw."
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat :string [:set :keyword] [:maybe [:sequential :any]]] :map]}
   [fn-name allowed args]
   (->> args
        (opts/keyword-args fn-name)
@@ -12,6 +13,7 @@
 
 (defn environment
   "Tests replace it. Kept out of traces: it reads secrets."
-  {:trace false}
+  {:trace false
+   :malli/schema [:=> [:cat :string] [:maybe :string]]}
   [name]
   (System/getenv name))

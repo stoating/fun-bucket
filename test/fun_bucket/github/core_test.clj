@@ -1,7 +1,8 @@
 (ns fun-bucket.github.core-test
   "The front door: options are checked, then handed to the parts (whose
    own tests are in github/)."
-  (:require [bucket :as b]
+  (:require [schema-check :refer [misusing]]
+            [bucket :as b]
             [clojure.test :refer [deftest is testing]]
             [fun-bucket.helpers.fake-github :as fake]
             [fun-bucket.github.core :as github]
@@ -33,9 +34,12 @@
           (is (= 2 (:number (:value (github/create-issue :repo "o/r" :title "Again"))))))))))
 
 (deftest unknown-options-are-misuse
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/request" (github/request :get "/x" :tokn "t")))
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/api" (github/api :pth "/x")))
-  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/create-issue" (github/create-issue :titel "x"))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/request" (misusing (fn [] (github/request :get "/x" :tokn "t")))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/api" (misusing (fn [] (github/api :pth "/x")))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/create-issue" (misusing (fn [] (github/create-issue :titel "x")))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/set-output" (misusing (fn [] (github/set-output :output {})))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/add-summary" (misusing (fn [] (github/add-summary :body "x")))))
+  (is (thrown-with-msg? clojure.lang.ExceptionInfo #"github/run-info" (misusing (fn [] (github/run-info :repo "x"))))))
 
 (deftest credential-source
   (let [state (atom (fake/repository "o/r"))]

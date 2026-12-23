@@ -13,6 +13,7 @@
 devenv.local.nix
 .direnv/
 .logs
+logs/
 
 # build output (clojure -T:build jar, bb build:cli)
 target/

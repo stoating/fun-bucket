@@ -21,7 +21,22 @@
     (let [[result [sent]] (fake/answering {} (fn [_] {:status 200 :body "{}"})
                                           (fn [] (client/request :get "/x" {})))]
       (is (nil? (:token sent)))
-      (is (not (b/failed? result))))))
+      (is (not (b/failed? result)))))
+  (testing "edge: a path that doesn't start with / is refused, nothing is sent"
+    (doseq [path ["@attacker.example/x" "repos/o/r" ".evil.example/x" ""]]
+      (let [[result requests] (fake/answering {"GITHUB_TOKEN" "t0ken"}
+                                              (fn [_] {:status 200 :body "{}"})
+                                              (fn [] (client/request :get path {})))]
+        (is (b/failed? result) path)
+        (is (empty? requests) path)))))
+
+(deftest path?
+  (testing "standard: an absolute path"
+    (is (client/path? "/repos/o/r")))
+  (testing "edge: anything that could change the host"
+    (is (not (client/path? "@attacker.example/x")))
+    (is (not (client/path? ".evil.example")))
+    (is (not (client/path? nil)))))
 
 (deftest warn-when-anonymous
   (fake/answering {} (fn [_] nil)

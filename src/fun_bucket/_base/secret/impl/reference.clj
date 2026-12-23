@@ -14,6 +14,7 @@
 
 (defn parse
   "{:source :key} from \"source:key\" (or such a map), or {:problem message}."
+  {:malli/schema [:=> [:cat :any] [:or [:map [:source :keyword] [:key :string]] [:map [:problem :string]]]]}
   [reference]
   (let [[source-name key] (if (map? reference)
                             [(some-> (:source reference) name) (:key reference)]
@@ -31,6 +32,7 @@
       {:source source :key key})))
 
 (defn text
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat [:map [:source :keyword] [:key :string]]] :string]}
   [{:keys [source key]}]
   (str (name source) ":" key))

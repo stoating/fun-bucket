@@ -3,6 +3,11 @@
    Manager (CredRead); runs as powershell.exe, natively or from WSL."
   (:require [clojure.string :as str]))
 
+(def variable
+  "Holds the credential's name: the script reads it from the environment,
+   so the name is never PowerShell text, whatever quotes it holds."
+  "FUN_BUCKET_CREDENTIAL")
+
 (def ^:private reader
   "Add-Type -TypeDefinition @'
 using System;
@@ -31,14 +36,17 @@ public static class FunBucketCredential {
 '@
 ")
 
-(defn- quoted
-  "A PowerShell single-quoted string: ' doubled."
-  [text]
-  (str "'" (str/replace text "'" "''") "'"))
-
-(defn script [target]
+(def script
   (str "$ErrorActionPreference = 'Stop'\n"
        reader
-       "$secret = [FunBucketCredential]::Read(" (quoted target) ")\n"
-       "if ($null -eq $secret) { [Console]::Error.WriteLine('no generic credential named ' + " (quoted target) "); exit 1 }\n"
+       "$target = $env:" variable "\n"
+       "$secret = [FunBucketCredential]::Read($target)\n"
+       "if ($null -eq $secret) { [Console]::Error.WriteLine('no generic credential named ' + $target); exit 1 }\n"
        "[Console]::Out.Write($secret)\n"))
+
+(defn environment
+  "The name for the script, and WSLENV extended so it reaches powershell.exe from WSL."
+  {:malli/schema [:=> [:cat :string [:maybe :string]] [:map-of :string :string]]}
+  [target wslenv]
+  {variable target
+   "WSLENV" (str/join ":" (remove str/blank? [wslenv variable]))})

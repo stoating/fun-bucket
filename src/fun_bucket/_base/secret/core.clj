@@ -4,7 +4,8 @@
   (:require [bucket :as b]
             [bucket.log :as log]
             [fun-bucket.-base.secret.impl.reference :as reference]
-            [fun-bucket.-base.secret.impl.sources :as sources]))
+            [fun-bucket.-base.secret.impl.sources :as sources]
+            [fun-bucket.-base.types.core :as t]))
 
 (def ^:private readers
   "Vars, not functions, so --trace sees the calls."
@@ -16,6 +17,7 @@
 
 (defn lookup
   "A bucket of the secret `reference` names (\"source:key\"), marked."
+  {:malli/schema [:=> [:cat t/Reference] (t/bucket-of t/Secret)]}
   [reference]
   (let [{:keys [problem source key] :as parsed} (reference/parse reference)]
     (if problem

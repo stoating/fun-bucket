@@ -31,8 +31,15 @@
   {:doc "Run the CLI's tests"
    :extra-paths ["test" "../test"]
    :requires ([clojure.test :as t]
-              [fun-bucket.cli.core-test])
-   :task (let [{:keys [fail error]} (t/run-tests 'fun-bucket.cli.core-test)]
+              [fun-bucket.cli.core-test]
+              [fun-bucket.cli.impl.arguments-test]
+              [fun-bucket.cli.impl.commands-test]
+              [fun-bucket.cli.impl.help-test]
+              [fun-bucket.cli.impl.needs-test]
+              [fun-bucket.cli.impl.options-test]
+              [fun-bucket.cli.impl.output-test]
+              [fun-bucket.cli.impl.tracing-test])
+   :task (let [{:keys [fail error]} (t/run-all-tests (re-pattern "fun-bucket\\.cli\\..*-test"))]
            (when (pos? (+ fail error))
              (System/exit 1)))}
 

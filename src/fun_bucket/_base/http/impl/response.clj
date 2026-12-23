@@ -4,10 +4,12 @@
             [bucket.core.type :as type]
             [bucket.log :as log]
             [cheshire.core :as json]
-            [clojure.string :as str]))
+            [clojure.string :as str]
+            [fun-bucket.-base.types.core :as t]))
 
 (defn parse-body
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat [:maybe :string]] :any]}
   [text]
   (if (str/blank? text)
     nil
@@ -17,20 +19,24 @@
         parsed))))
 
 (defn request-line
-  {:trace :detail}
+  {:trace :detail
+   :malli/schema [:=> [:cat t/Method :string :int] :string]}
   [method path status]
   (str (str/upper-case (name method)) " " path " -> " status))
 
-(defn- success? [status]
+(defn- success?
+  {:malli/schema [:=> [:cat :int] :boolean]} [status]
   (<= 200 status 299))
 
 (defn- error-message
+  {:malli/schema [:=> [:cat :any] :string]}
   [body]
   (if (map? body)
     (or (:message body) "no message")
     "no message"))
 
 (defn answered
+  {:malli/schema [:=> [:cat t/Method :string t/Response] t/Bucket]}
   [method path response]
   (let [status (:status response)
         body (parse-body (:body response))
@@ -45,6 +51,7 @@
                    :body body})))))
 
 (defn unanswered
+  {:malli/schema [:=> [:cat t/Method :string t/Thrown] t/Bucket]}
   [method path failure]
   (-> (b/grab nil)
       (b/fail {:message (str (str/upper-case (name method)) " " path

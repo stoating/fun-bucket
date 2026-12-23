@@ -21,8 +21,14 @@ the current directory, or in `--dir` (`:dir` in Clojure).
 | `fb git add [paths...]` | `git add` | `-A`/`--all`, `-u`/`--update` |
 | `fb git diff [paths...]` | `git diff` | `--staged` (`--cached`), `--stat`, `--name-only`, `--name-status` |
 | `fb git config <key> [value]` | `git config` | `-l`/`--list`, `--unset`, `--global` |
-| `fb git commit` | `git commit` | `-m`/`--message` (again for more paragraphs), `-a`/`--all`, `--amend`, `--allow-empty`, `--author "Name <email>"` |
+| `fb git commit` | `git commit` | `-m`/`--message` (again for more paragraphs), `-a`/`--all`, `--amend`, `--allow-empty`, `--author "Name <email>"`, `--committer "Name <email>"` (commit as them; the repository's config is left as it is) |
 | `fb git push [remote] [branch]` | `git push` | `-u`/`--set-upstream`, `--force-with-lease`, `-f`/`--force`, `--tags`, `-n`/`--dry-run` |
+| `fb git tag <name>` | `git tag` | `-m`/`--message` (an annotated tag) |
+| `fb git head` | `git rev-parse HEAD`: the commit's sha | |
+| `fb git branch` | `git rev-parse --abbrev-ref HEAD`: the branch | |
+| `fb git root` | `git rev-parse --show-toplevel`: the repository's top folder | |
+| `fb git status` | `git status --porcelain`: the local changes, a line each | `--untracked-files no\|normal\|all` |
+| `fb git tag-exists <name>` | whether the tag is there (`git tag --list`), or on a remote (`git ls-remote --tags`) | `--remote origin` |
 
 All of them also take `--dir`, and the [output options](output.md) every
 command has. `fb git <command> --help` shows them.
@@ -34,11 +40,30 @@ fb git config user.name               # read it
 fb git config user.name "Ann"         # set it
 fb git commit -m "Sync" -m "details"
 fb git push origin main
+fb git commit -m "Release 0.2.0" --committer "Release Bot <bot@example.com>"
+fb git tag v0.2.0 -m "Release 0.2.0"
+fb git tag-exists v0.2.0 --remote origin
+```
+
+The commands that read the repository give a value, not lines:
+
+```
+$ fb git status
+... INFO    :$ git status --porcelain
+
+=== Bucket Value ===
+[" M src/a.clj"]
+
+$ fb git tag-exists v0.2.0
+... INFO    :$ git tag --list -- v0.2.0
+
+=== Bucket Value ===
+true
 ```
 
 ## In Clojure
 
-`fun-bucket.git.core` has the same five functions, with the options as keyword
+`fun-bucket.git.core` has the same functions, with the options as keyword
 arguments (true for a flag). Each returns the bucket.
 
 ```clojure
@@ -51,6 +76,12 @@ arguments (true for a flag). Each returns the bucket.
 (git/config :list true)                               ; value: {"user.name" "Ann", ...}
 (git/commit :message ["Sync" "details"] :author "Ann <ann@example.com>")
 (git/push :remote "origin" :branch "main" :dir "path/to/repo")
+(git/commit :message "Release 0.2.0" :committer {:name "Release Bot" :email "bot@example.com"})
+(git/tag :name "v0.2.0" :message "Release 0.2.0")
+(git/head)                                            ; value: "a048f34e72b4661065e04b3474635d5b1d30dbf0"
+(git/branch)                                          ; value: "main"
+(git/status :untracked-files "no")                    ; value: [" M src/a.clj"], [] when clean
+(git/tag-exists :name "v0.2.0" :remote "origin")      ; value: true or false
 ```
 
 They chain with bucket's `pass`: a step after a failed one is skipped, and

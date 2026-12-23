@@ -16,10 +16,13 @@
 
   test:lib
   {:doc "Run the tests under babashka (skips the JVM-only *_jvm_test.clj files)"
-   :extra-deps {io.github.stoating/fun-bucket {:local/root "."}}
+   :extra-deps {io.github.stoating/fun-bucket {:local/root "."}
+                metosin/malli {:mvn/version "0.20.4"}}
    :extra-paths ["test"]
-   :requires ([lib-tests])
-   :task (lib-tests/-main)}
+   :requires ([lib-tests]
+              [schema-check])
+   :task (do (schema-check/instrument!)
+             (lib-tests/-main))}
 
   build:cli
   {:doc "Build fb: target/fb.jar and target/fb, the command that runs it (see cli/bb.edn)"

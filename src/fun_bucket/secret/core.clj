@@ -5,10 +5,12 @@
             [fun-bucket.-base.input.core :as input]
             [fun-bucket.-base.program.core :as program]
             [fun-bucket.-base.secret.core :as base-secret]
-            [fun-bucket.-base.secret.impl.reference :as reference]))
+            [fun-bucket.-base.secret.impl.reference :as reference]
+            [fun-bucket.-base.types.core :as t]))
 
 (defn check
   "Whether the secret :reference names can be read, without showing it."
+  {:malli/schema [:=> [:cat (t/options [:map [:reference t/Reference]])] (t/bucket-of [:map [:found :boolean] [:length :int]])]}
   [& args]
   (let [{:keys [reference]} (input/options "secret/check" #{:reference} args)]
     (b/stir-in (base-secret/lookup reference)
@@ -16,13 +18,15 @@
                  {:found true
                   :length (count (secret/reveal found))}))))
 
-(defn- source-entry [[source program-name]]
+(defn- source-entry
+  {:malli/schema [:=> [:cat [:tuple :keyword [:maybe :string]]] [:tuple :keyword [:map [:program [:maybe :string]] [:installed :boolean]]]]} [[source program-name]]
   [source (if program-name
             {:program program-name :installed (program/installed? program-name)}
             {:program nil :installed true})])
 
 (defn sources
   "Each source, the program it reads with, and whether that is installed here."
+  {:malli/schema [:=> [:cat (t/options [:map])] (t/bucket-of [:map-of :keyword [:map [:program [:maybe :string]] [:installed :boolean]]])]}
   [& args]
   (input/options "secret/sources" #{} args)
   (b/grab (->> reference/programs

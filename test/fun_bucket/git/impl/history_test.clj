@@ -1,5 +1,6 @@
 (ns fun-bucket.git.impl.history-test
-  (:require [bucket :as b]
+  (:require [schema-check :refer [misusing]]
+            [bucket :as b]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [fun-bucket.git.impl.changes :as changes]
@@ -20,6 +21,41 @@
           (is (not (b/failed? result)))
           (is (re-find #"^\[main \w+\] Sync" (first (:value result))))
           (is (= "Sync\n\ndetails\nAnn" (str/trim (repos/sh! dir "log" "-1" "--format=%B%an")))))))))
+
+(deftest commit-as-a-committer
+  (repos/with-repo {"a.txt" "a\n"}
+    (fn [dir]
+      (testing "as \"Name <email>\" or {:name :email}; the repository's config unchanged"
+        (dirs/write-files! dir {"a.txt" "b\n"})
+        (changes/add {:all true :dir dir})
+        (is (not (b/failed? (history/commit {:message "one" :committer "Bot <bot@example.com>" :dir dir}))))
+        (is (= "Bot bot@example.com Bot" (str/trim (repos/sh! dir "log" "-1" "--format=%cn %ce %an"))))
+        (dirs/write-files! dir {"a.txt" "c\n"})
+        (changes/add {:all true :dir dir})
+        (history/commit {:message "two" :committer {:name "Ann" :email "ann@example.com"} :dir dir})
+        (is (= "Ann" (str/trim (repos/sh! dir "log" "-1" "--format=%cn"))))
+        (is (= "Test" (str/trim (repos/sh! dir "config" "user.name")))))
+      (testing "edge: a committer that is neither fails, before git runs"
+        (is (re-find #":committer must be" (-> (history/commit {:message "x" :committer "nobody" :dir dir})
+                                                :errors first :message)))))))
+
+(deftest tag
+  (repos/with-repo {}
+    (fn [dir]
+      (testing "a lightweight tag, and an annotated one"
+        (is (not (b/failed? (history/tag {:name "v1" :dir dir}))))
+        (history/tag {:name "v2" :message "Release 2" :dir dir})
+        (is (= "tag" (str/trim (repos/sh! dir "cat-file" "-t" "v2"))))
+        (is (= "commit" (str/trim (repos/sh! dir "cat-file" "-t" "v1")))))
+      (testing "edge: no name, or one already there, fails"
+        (is (b/failed? (misusing (fn [] (history/tag {:dir dir})))))
+        (is (re-find #"already exists" (-> (history/tag {:name "v1" :dir dir}) :errors first :message)))))))
+
+(deftest identity-of
+  (is (= {:name "Ann Lee" :email "a@x.org"} (history/identity-of "Ann Lee <a@x.org>")))
+  (is (= {:name "A" :email "a@x"} (history/identity-of {:name "A" :email "a@x" :other 1})))
+  (is (nil? (history/identity-of "Ann")))
+  (is (nil? (history/identity-of {:name "A"}))))
 
 (deftest push
   (repos/with-remote {"a.txt" "a\n"}

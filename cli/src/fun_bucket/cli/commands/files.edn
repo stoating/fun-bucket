@@ -1,0 +1,32 @@
+;; `fb files ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["check-paths"]
+  :fn fun-bucket.files.core/check-paths
+  :doc "Check paths stay inside a folder: relative, no .., no links"
+  :args->opts {:rest :paths}
+  :spec {:paths {:desc "The paths" :coerce []}
+         :root {:desc "The folder they are in (default: the current one)"}
+         :exist {:desc "Each must be there too" :coerce :boolean}}}
+
+ {:cmds ["copy"]
+  :fn fun-bucket.files.core/copy
+  :doc "Copy a file or folder into a folder, after checking it holds no links"
+  :args->opts [:from :to]
+  :spec {:from {:desc "The file or folder to copy"}
+         :to {:desc "Where in --into (default: its top)"}
+         :into {:desc "The folder to copy into (default: the current one)"}
+         :exclude {:desc "A path inside --from to leave out (again for more)" :coerce []}
+         :root {:desc "The folder --from is in (default: the current one)"}
+         :dry-run {:desc "Only check, copy nothing" :alias :n :coerce :boolean}}}
+
+ {:cmds ["empty-dir"]
+  :fn fun-bucket.files.core/empty-dir
+  :doc "Delete everything in a folder but what --keep names"
+  :args->opts [:dir]
+  :spec {:dir {:desc "The folder"}
+         :keep {:desc "A name to keep, e.g. .git (again for more)" :coerce []}}}
+
+ {:cmds ["read-edn"]
+  :fn fun-bucket.files.core/read-edn
+  :doc "Read an EDN file"
+  :args->opts [:path]
+  :spec {:path {:desc "The file"}}}]

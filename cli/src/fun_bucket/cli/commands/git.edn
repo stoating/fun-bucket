@@ -41,6 +41,7 @@
          :amend {:desc "Replace the last commit" :coerce :boolean}
          :allow-empty {:desc "Commit even without changes" :coerce :boolean}
          :author {:desc "\"Name <email>\""}
+         :committer {:desc "\"Name <email>\": commit as them, the repository's config unchanged"}
          :dir {:desc "The repository's directory (default: the current one)"}}
   :needs {:programs ["git"]}}
 
@@ -55,5 +56,48 @@
          :force {:desc "Overwrite the remote branch" :alias :f :coerce :boolean}
          :tags {:desc "Push tags too" :coerce :boolean}
          :dry-run {:desc "Only show what would be pushed" :alias :n :coerce :boolean}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["tag"]
+  :fn fun-bucket.git.core/tag
+  :doc "Tag the current commit: git tag"
+  :args->opts [:name]
+  :spec {:name {:desc "The tag, e.g. v1.2.0"}
+         :message {:desc "Make it an annotated tag with this message" :alias :m}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["head"]
+  :fn fun-bucket.git.core/head
+  :doc "The current commit's sha: git rev-parse HEAD"
+  :spec {:dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["branch"]
+  :fn fun-bucket.git.core/branch
+  :doc "The current branch: git rev-parse --abbrev-ref HEAD"
+  :spec {:dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["root"]
+  :fn fun-bucket.git.core/root
+  :doc "The repository's top folder: git rev-parse --show-toplevel"
+  :spec {:dir {:desc "A directory inside the repository (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["status"]
+  :fn fun-bucket.git.core/status
+  :doc "The local changes: git status --porcelain"
+  :spec {:untracked-files {:desc "no, normal or all"}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["tag-exists"]
+  :fn fun-bucket.git.core/tag-exists
+  :doc "Whether a tag exists, here or on a remote"
+  :args->opts [:name]
+  :spec {:name {:desc "The tag, e.g. v1.2.0"}
+         :remote {:desc "Ask this remote instead, e.g. origin"}
          :dir {:desc "The repository's directory (default: the current one)"}}
   :needs {:programs ["git"]}}]
