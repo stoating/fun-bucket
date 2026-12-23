@@ -5,12 +5,8 @@
 ;;   bb build    target/fb.jar, and target/fb that runs it
 ;;   bb test     the CLI's tests
 ;;   bb fb ...   run fb from source, without building
-{:paths ["src"]
- ;; babashka has these built in: leaving them out keeps the jar small.
- :deps {io.github.stoating/fun-bucket {:local/root ".."
-                                       :exclusions [org.clojure/clojure
-                                                    cheshire/cheshire
-                                                    org.babashka/http-client]}}
+;; Its paths and dependencies are in deps.edn, so fb is a git dependency too.
+{:deps {io.github.stoating/fun-bucket-cli {:local/root "."}}
  :tasks
  {build
   {:doc "Build ../target/fb.jar and ../target/fb, the command that runs it"

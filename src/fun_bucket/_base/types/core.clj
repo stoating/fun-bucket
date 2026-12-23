@@ -107,7 +107,8 @@
    [:body {:optional true} :any]
    [:query {:optional true} [:maybe [:map-of [:or :keyword :string] :any]]]
    [:token {:optional true} [:maybe Token]]
-   [:label {:optional true} :string]])
+   [:label {:optional true} :string]
+   [:secret-answer {:optional true} :boolean]])
 
 (def Request
   "An HTTP request as babashka's http-client takes it, before `authorize`."
@@ -117,7 +118,8 @@
    [:headers [:map-of :string :string]]
    [:token {:optional true} Token]
    [:body {:optional true} :string]
-   [:query-params {:optional true} :map]])
+   [:query-params {:optional true} :map]
+   [:secret-answer {:optional true} :boolean]])
 
 (def Response
   [:map [:status :int] [:headers {:optional true} :map] [:body {:optional true} [:maybe :any]]])

@@ -34,4 +34,9 @@
  {:cmds ["run-info"]
   :fn fun-bucket.github.core/run-info
   :doc "Where this runs: the repository, commit and, on GitHub Actions, the run"
-  :spec {}}]
+  :spec {}}
+
+ {:cmds ["workflow-commit"]
+  :fn fun-bucket.github.core/workflow-commit
+  :doc "Which reusable workflow runs this job, and its commit (from the job's OIDC token; needs id-token: write)"
+  :spec {:set-output {:coerce :boolean}}}]

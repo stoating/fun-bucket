@@ -1,0 +1,9 @@
+;; fb as a git dependency (:deps/root "cli"), e.g. to run it in a workflow from a commit of fun-bucket:
+;;   bb -Sdeps '{:deps {io.github.stoating/fun-bucket-cli {:git/url "..." :git/sha "..." :deps/root "cli"}}}'
+;;      -m fun-bucket.cli.core github run-info
+{:paths ["src"]
+ ;; babashka has these built in: leaving them out keeps the jar small.
+ :deps {io.github.stoating/fun-bucket {:local/root ".."
+                                       :exclusions [org.clojure/clojure
+                                                    cheshire/cheshire
+                                                    org.babashka/http-client]}}}

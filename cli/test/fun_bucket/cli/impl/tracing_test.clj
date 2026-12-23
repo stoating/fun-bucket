@@ -46,7 +46,8 @@
           'fun-bucket.-base.program.core 'fun-bucket.-base.secret.core 'fun-bucket.-base.secret.impl.reference
           'fun-bucket.-base.secret.impl.sources 'fun-bucket.-base.secret.impl.windows
           'fun-bucket.github.core 'fun-bucket.github.impl.actions 'fun-bucket.github.impl.api
-          'fun-bucket.github.impl.client 'fun-bucket.github.impl.issues 'fun-bucket.github.impl.settings]
+          'fun-bucket.github.impl.client 'fun-bucket.github.impl.issues 'fun-bucket.github.impl.settings
+          'fun-bucket.github.impl.workflow]
          (map ns-name (tracing/traced-namespaces 'fun-bucket.github.core/create-issue))))
   (is (= ['fun-bucket.-base.input.core 'fun-bucket.-base.program.core 'fun-bucket.git.core
           'fun-bucket.git.impl.changes 'fun-bucket.git.impl.command 'fun-bucket.git.impl.history

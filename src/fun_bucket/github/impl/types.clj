@@ -82,3 +82,15 @@
    [:job {:optional true} :string]
    [:ref {:optional true} :string]
    [:runner-os {:optional true} :string]])
+
+(def WorkflowCommitOptions
+  [:map
+   [:set-output {:optional true :description "Also set this step's outputs repository and sha"} t/Flag]])
+
+(def WorkflowCommit
+  "A reusable workflow, and the commit it runs at."
+  [:map
+   [:repository {:description "owner/name"} :string]
+   [:workflow {:description "Its file, e.g. .github/workflows/checks.yml"} :string]
+   [:ref {:description "The ref the caller named, e.g. refs/heads/main"} :string]
+   [:sha {:description "The commit"} :string]])

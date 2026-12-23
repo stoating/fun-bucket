@@ -48,13 +48,14 @@ fb github api /repos/owner/name/issues --method POST --body '{"title": "x"}'
 
 ## In a GitHub Actions run
 
-Three commands talk to the run itself, not the API, and need no token:
+Four commands talk to the run itself, not the API, and need no token:
 
 | Command | Does |
 |---|---|
 | `fb github output <name> <value>` | Sets a step output (`steps.<id>.outputs.<name>` for the steps after it). Any text, newlines too: each value goes between delimiters, so no value can end itself or set another output. |
 | `fb github summary <markdown>` | Adds Markdown to the run's summary page. |
 | `fb github run-info` | Where this runs: the repository and commit, and on GitHub Actions the run, its address, workflow, job, ref and runner. |
+| `fb github workflow-commit` | In a reusable workflow, which one runs this job and at which commit: `{:repository :workflow :ref :sha}`. `--set-output` also sets the step outputs `repository` and `sha`. |
 
 Off GitHub Actions (no `GITHUB_OUTPUT` or `GITHUB_STEP_SUMMARY`), `output`
 and `summary` write nothing and say so in the log; they don't fail, so a
@@ -78,9 +79,26 @@ $ fb github run-info
  :java "25.0.5.1"}
 ```
 
+GitHub tells a reusable workflow nothing about itself: the `github` context
+is the caller's. `workflow-commit` reads it from the job's OIDC token
+(`job_workflow_ref`, `job_workflow_sha`), so the job needs the permission
+`id-token: write`; without it (or off GitHub Actions, or in a pull request
+from a fork) it fails and says so. The token is marked secret from the
+moment it arrives, and never logged or traced. A workflow can use it to
+check out its own repository at the commit it was called at:
+
+```yaml
+- id: found
+  run: fb github workflow-commit --set-output
+- uses: actions/checkout@v6
+  with:
+    repository: ${{ steps.found.outputs.repository }}
+    ref: ${{ steps.found.outputs.sha }}
+```
+
 In Clojure: `(github/set-output :outputs {:tag "v0.3.0" :notes "..."})` (or
 `:name` and `:value`), `(github/add-summary :text "## Done")`,
-`(github/run-info)`.
+`(github/run-info)`, `(github/workflow-commit)`.
 
 ## In Clojure
 

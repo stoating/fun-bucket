@@ -8,7 +8,8 @@
             [fun-bucket.github.impl.api :as api]
             [fun-bucket.github.impl.client :as client]
             [fun-bucket.github.impl.issues :as issues]
-            [fun-bucket.github.impl.types :as types]))
+            [fun-bucket.github.impl.types :as types]
+            [fun-bucket.github.impl.workflow :as workflow]))
 
 (defn- token-reference
   {:malli/schema [:=> [:cat types/Access] [:maybe t/Reference]]} [options]
@@ -228,3 +229,27 @@
   {:malli/schema [:=> [:cat (t/options [:map])] (t/bucket-of types/RunInfo)]}
   [& args]
   (actions/run-info (input/options "github/run-info" #{} args)))
+
+(defn workflow-commit
+  "Which reusable workflow runs this job, and at which commit (GitHub tells it no other way): from the job's OIDC
+   token, so the job needs the permission id-token: write.
+
+   Options:
+   - :set-output  Also set this step's outputs repository and sha
+
+   Returns: a bucket of WorkflowCommit
+
+   Types:
+   ```clojure
+   ;; WorkflowCommitOptions
+   [:map [:set-output {:optional true} Flag]]
+
+   ;; Flag
+   [:maybe :boolean]
+
+   ;; WorkflowCommit
+   [:map [:repository :string] [:workflow :string] [:ref :string] [:sha :string]]
+   ```"
+  {:malli/schema [:=> [:cat (t/options types/WorkflowCommitOptions)] (t/bucket-of types/WorkflowCommit)]}
+  [& args]
+  (workflow/workflow-commit (input/options "github/workflow-commit" #{:set-output} args)))

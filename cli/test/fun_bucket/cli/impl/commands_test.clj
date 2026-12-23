@@ -7,6 +7,7 @@
     (is (= [["git" "add"] ["git" "diff"] ["git" "config"] ["git" "commit"] ["git" "push"]
             ["git" "tag"] ["git" "head"] ["git" "branch"] ["git" "root"] ["git" "status"] ["git" "tag-exists"]
             ["github" "api"] ["github" "issue" "create"] ["github" "output"] ["github" "summary"] ["github" "run-info"]
+            ["github" "workflow-commit"]
             ["files" "check-paths"] ["files" "copy"] ["files" "empty-dir"] ["files" "read-edn"]
             ["version" "check"] ["version" "find"] ["version" "write"]
             ["checks" "run"] ["checks" "check"]

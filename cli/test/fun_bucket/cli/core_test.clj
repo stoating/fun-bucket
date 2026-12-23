@@ -1,6 +1,8 @@
 (ns fun-bucket.cli.core-test
   (:require [babashka.fs :as fs]
             [bucket :as b]
+            [bucket.log.secret]
+            [cheshire.core]
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
@@ -134,6 +136,29 @@
           (is (str/includes? printed "<redacted>"))
           (is (not (str/includes? printed "test-token")))
           (is (not (str/includes? (pr-str created) "test-token"))))))))
+
+(deftest tracing-keeps-the-oidc-token-hidden
+  (let [claims (cheshire.core/generate-string
+                {:job_workflow_ref "o/flows/.github/workflows/checks.yml@refs/heads/main"
+                 :job_workflow_sha "e98ae39fb75912600d53c9a20179ed5232ba6eef"})
+        token (str "eyJhbGciOiJSUzI1NiJ9."
+                   (.encodeToString (.withoutPadding (java.util.Base64/getUrlEncoder)) (.getBytes claims "UTF-8"))
+                   ".c2lnbmF0dXJl")]
+    (fake/answering {"ACTIONS_ID_TOKEN_REQUEST_URL" "https://token.example/"
+                     "ACTIONS_ID_TOKEN_REQUEST_TOKEN" "request-t0ken"}
+                    (fn [request]
+                      {:status 200
+                       :body (cond-> (cheshire.core/generate-string {:value token})
+                               (:secret-answer request) bucket.log.secret/mark)})
+                    (fn []
+                      (let [[found output] (cli/run (commands/commands) ["github" "workflow-commit" "--trace" "all"])
+                            printed (with-out-str (output/spill! found output)
+                                                  (output/spill! found (assoc output :stdout-format :json-lines)))]
+                        (is (= "e98ae39fb75912600d53c9a20179ed5232ba6eef" (:sha (:value found))))
+                        (is (str/includes? printed "--> fun-bucket.-base.http.core/send-request"))
+                        (doseq [hidden ["request-t0ken" token "eyJ" "c2lnbmF0dXJl"]]
+                          (is (not (str/includes? printed hidden)) hidden)
+                          (is (not (str/includes? (pr-str found) hidden)) hidden)))))))
 
 (deftest no-trace-by-default
   (repos/with-repo {}

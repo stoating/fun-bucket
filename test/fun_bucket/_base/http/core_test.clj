@@ -30,6 +30,25 @@
       (is (= "GET https://h/x got no answer: refused"
              (-> (http/request :get "https://h/x" {}) :errors first :message))))))
 
+(deftest secret-answer
+  (testing "sent marked by send-request; the value marked; the log only the call"
+    (let [[result sent] (answering {:status 200 :body (secret/mark "{\"value\": \"s3cret\"}")}
+                                   (fn [] (http/request :get "https://h/t" {:label "the token" :secret-answer true})))]
+      (is (true? (:secret-answer sent)))
+      (is (secret/secret? (:value result)))
+      (is (= {:value "s3cret"} (secret/reveal (:value result))))
+      (is (= ["GET the token -> 200"] (mapv :value (:logs result))))
+      (is (not (re-find #"s3cret" (pr-str result))))))
+  (testing "a refusal fails with its message"
+    (let [[result] (answering {:status 403 :body (secret/mark "{\"message\": \"denied\"}")}
+                              (fn [] (http/request :get "https://h/t" {:label "the token" :secret-answer true})))]
+      (is (= "GET the token -> 403: denied" (-> result :errors first :message)))))
+  (testing "an answer that is not JSON fails, without showing it"
+    (let [[result] (answering {:status 200 :body (secret/mark "s3cret")}
+                              (fn [] (http/request :get "https://h/t" {:label "the token" :secret-answer true})))]
+      (is (b/failed? result))
+      (is (not (re-find #"s3cret" (pr-str result)))))))
+
 (deftest authorize
   (is (= {:method :get :uri "https://h/x" :headers {"Accept" "x" "Authorization" "Bearer t"}}
          (@#'http/authorize {:method :get :uri "https://h/x" :headers {"Accept" "x"} :token (secret/mark "t")})))

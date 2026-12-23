@@ -30,7 +30,8 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
     types/core.clj      the types every tool shares (Dir, Lines, Secret, ...; options, bucket-of)
     input/core.clj      options (keyword args, checked), environment ({:trace false})
     program/core.clj    run any program as a bucket; flag, option, after-dashes to build its args; installed?
-    http/core.clj       call a JSON API as a bucket (request, json-text); the token's last stop (authorize)
+    http/core.clj       call a JSON API as a bucket (request, json-text); the token's last stop (authorize);
+                        :secret-answer marks an answer that is a secret (an OIDC token) as it arrives
     http/impl/          response: the answer as a bucket (value, log line, errors)
     path/core.clj       paths kept inside a folder: relative-path?, path-problem (links), check-paths, file-tree
     edn/core.clj        read-edn: an EDN file as a bucket
@@ -41,10 +42,11 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   git/impl/             command (running git), changes (add, diff), settings (config), history (commit as a
                         committer, tag, push), state (head, branch, root, status, tag-exists), types
   github/core.clj       front door: request, api, create-issue (reads :credential-source); set-output,
-                        add-summary, run-info (GitHub Actions, from inside a run)
+                        add-summary, run-info, workflow-commit (GitHub Actions, from inside a run)
   secret/core.clj       front door of `fb secret`: check (found, never shown), sources (which work here)
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
-                        _base http), api (any call from text), issues, actions (outputs, summary, run info), types
+                        _base http), api (any call from text), issues, actions (outputs, summary, run info),
+                        workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
   files/core.clj        front door: check-paths, copy (never through links), empty-dir, read-edn
   files/impl/           copying (copy, empty-dir), types
   version/core.clj      front door: check, find-versions, write (a version between markers in files)
@@ -56,7 +58,8 @@ test/                   mirrors src (front-door tests check options; the parts' 
                         purpose, unchecked)
   fun_bucket/helpers/   fake_github (an in-memory GitHub), test_dirs, test_repos (real git repositories and bare
                         remotes), secret_store (a throwaway git credential store)
-cli/                    fb, the command line: its own babashka project (cli/bb.edn), depending on the library
+cli/                    fb, the command line: its own babashka project (cli/bb.edn: tasks; cli/deps.edn: its paths
+                        and the library, so a workflow can run fb from a commit, :deps/root "cli")
   src/fun_bucket/cli/core.clj          the runner: finds the command, parses, checks needs, loads the tool (traced with --trace), spills
   src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
                                        needs, tracing (what --trace records), output (spill with fb's options)
