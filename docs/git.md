@@ -23,7 +23,7 @@ the current directory, or in `--dir` (`:dir` in Clojure).
 | `fb git config <key> [value]` | `git config` | `-l`/`--list`, `--unset`, `--global` |
 | `fb git commit` | `git commit` | `-m`/`--message` (again for more paragraphs), `-a`/`--all`, `--amend`, `--allow-empty`, `--author "Name <email>"`, `--committer "Name <email>"` (commit as them; the repository's config is left as it is) |
 | `fb git push [remote] [branch]` | `git push` | `-u`/`--set-upstream`, `--force-with-lease`, `-f`/`--force`, `--tags`, `-n`/`--dry-run` |
-| `fb git tag <name>` | `git tag` | `-m`/`--message` (an annotated tag) |
+| `fb git tag <name>` | `git tag` | `-m`/`--message` (an annotated tag), `--committer "Name <email>"` (tag as them) |
 | `fb git head` | `git rev-parse HEAD`: the commit's sha | |
 | `fb git branch` | `git rev-parse --abbrev-ref HEAD`: the branch | |
 | `fb git root` | `git rev-parse --show-toplevel`: the repository's top folder | |
@@ -41,7 +41,7 @@ fb git config user.name "Ann"         # set it
 fb git commit -m "Sync" -m "details"
 fb git push origin main
 fb git commit -m "Release 0.2.0" --committer "Release Bot <bot@example.com>"
-fb git tag v0.2.0 -m "Release 0.2.0"
+fb git tag v0.2.0 -m "Release 0.2.0" --committer "Release Bot <bot@example.com>"
 fb git tag-exists v0.2.0 --remote origin
 ```
 
@@ -77,7 +77,7 @@ arguments (true for a flag). Each returns the bucket.
 (git/commit :message ["Sync" "details"] :author "Ann <ann@example.com>")
 (git/push :remote "origin" :branch "main" :dir "path/to/repo")
 (git/commit :message "Release 0.2.0" :committer {:name "Release Bot" :email "bot@example.com"})
-(git/tag :name "v0.2.0" :message "Release 0.2.0")
+(git/tag :name "v0.2.0" :message "Release 0.2.0" :committer {:name "Release Bot" :email "bot@example.com"})
 (git/head)                                            ; value: "a048f34e72b4661065e04b3474635d5b1d30dbf0"
 (git/branch)                                          ; value: "main"
 (git/status :untracked-files "no")                    ; value: [" M src/a.clj"], [] when clean

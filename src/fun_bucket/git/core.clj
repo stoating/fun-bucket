@@ -173,16 +173,24 @@
   "Tags the current commit; with :message, an annotated tag.
 
    Options:
-   - :name     The tag, e.g. v1.2.0 (required)
-   - :message  Make it an annotated tag with this message
-   - :dir      The repository's directory (default: the current one)
+   - :name       The tag, e.g. v1.2.0 (required)
+   - :message    Make it an annotated tag with this message
+   - :committer  Tag as them, the repository's config unchanged
+   - :dir        The repository's directory (default: the current one)
 
    Returns: a bucket of Lines
 
    Types:
    ```clojure
    ;; TagOptions
-   [:map [:name :string] [:message {:optional true} [:maybe :string]] [:dir {:optional true} Dir]]
+   [:map
+    [:name :string]
+    [:message {:optional true} [:maybe :string]]
+    [:committer {:optional true} [:maybe Committer]]
+    [:dir {:optional true} Dir]]
+
+   ;; Committer
+   [:or :string [:map [:name :string] [:email :string]]]
 
    ;; Dir
    [:maybe :string]
@@ -192,7 +200,7 @@
    ```"
   {:malli/schema [:=> [:cat (t/options types/TagOptions)] (t/bucket-of t/Lines)]}
   [& args]
-  (history/tag (input/options "git/tag" #{:name :message :dir} args)))
+  (history/tag (input/options "git/tag" #{:name :message :committer :dir} args)))
 
 (defn head
   "The current commit's full sha.

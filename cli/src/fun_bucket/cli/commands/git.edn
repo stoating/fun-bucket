@@ -65,6 +65,7 @@
   :args->opts [:name]
   :spec {:name {}
          :message {:alias :m}
+         :committer {:desc "\"Name <email>\": tag as them, the repository's config unchanged"}
          :dir {}}
   :needs {:programs ["git"]}}
 

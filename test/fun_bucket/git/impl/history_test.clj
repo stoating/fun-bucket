@@ -51,6 +51,20 @@
         (is (b/failed? (misusing (fn [] (history/tag {:dir dir})))))
         (is (re-find #"already exists" (-> (history/tag {:name "v1" :dir dir}) :errors first :message)))))))
 
+(deftest tag-as-a-committer
+  (repos/with-repo {}
+    (fn [dir]
+      (testing "an annotated tag by them; the repository's config unchanged"
+        (is (not (b/failed? (history/tag {:name "v1" :message "Release 1" :committer "Bot <bot@example.com>"
+                                          :dir dir}))))
+        (is (= "Bot <bot@example.com>"
+               (str/trim (repos/sh! dir "for-each-ref" "--format=%(taggername) %(taggeremail)" "refs/tags/v1"))))
+        (is (= "Test" (str/trim (repos/sh! dir "config" "user.name")))))
+      (testing "edge: a committer that is neither fails, before git runs"
+        (is (re-find #"git tag: :committer must be"
+                     (-> (history/tag {:name "v2" :message "x" :committer "nobody" :dir dir}) :errors first :message)))
+        (is (= "" (str/trim (repos/sh! dir "tag" "--list" "v2"))))))))
+
 (deftest identity-of
   (is (= {:name "Ann Lee" :email "a@x.org"} (history/identity-of "Ann Lee <a@x.org>")))
   (is (= {:name "A" :email "a@x"} (history/identity-of {:name "A" :email "a@x" :other 1})))

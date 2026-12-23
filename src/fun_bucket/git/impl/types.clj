@@ -60,6 +60,7 @@
   [:map
    [:name {:description "The tag, e.g. v1.2.0"} :string]
    [:message {:optional true :description "Make it an annotated tag with this message"} [:maybe :string]]
+   [:committer {:optional true :description "Tag as them, the repository's config unchanged"} [:maybe Committer]]
    [:dir {:optional true :description "The repository's directory (default: the current one)"} t/Dir]])
 
 (def StatusOptions

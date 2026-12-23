@@ -34,12 +34,19 @@
   (when-let [{:keys [name email]} (identity-of committer)]
     ["-c" (str "user.name=" name) "-c" (str "user.email=" email)]))
 
+(defn committer-problem
+  "Why `committer` can't be used by git `command`; nil when it can (or is not given)."
+  {:trace :detail
+   :malli/schema [:=> [:cat :string :any] [:maybe :string]]}
+  [command committer]
+  (when (and committer (nil? (identity-of committer)))
+    (str "git " command ": :committer must be \"Name <email>\" or {:name :email}, got " (pr-str committer))))
+
 (defn commit
   {:malli/schema [:=> [:cat types/CommitOptions] (t/bucket-of t/Lines)]}
   [{:keys [message all amend allow-empty author committer dir]}]
-  (if (and committer (nil? (identity-of committer)))
-    (b/fail (b/grab nil) (str "git commit: :committer must be \"Name <email>\" or {:name :email}, got "
-                              (pr-str committer)))
+  (if-let [problem (committer-problem "commit" committer)]
+    (b/fail (b/grab nil) problem)
     (command/run dir
                  (committer-args committer)
                  ["commit"]
@@ -51,10 +58,13 @@
 
 (defn tag
   {:malli/schema [:=> [:cat types/TagOptions] (t/bucket-of t/Lines)]}
-  [{:keys [name message dir]}]
-  (if (str/blank? name)
-    (b/fail (b/grab nil) "git tag: give the tag's :name")
+  [{:keys [name message committer dir]}]
+  (cond
+    (str/blank? name) (b/fail (b/grab nil) "git tag: give the tag's :name")
+    (committer-problem "tag" committer) (b/fail (b/grab nil) (committer-problem "tag" committer))
+    :else
     (command/run dir
+                 (committer-args committer)
                  ["tag"]
                  (when message ["-a" "-m" message])
                  (program/after-dashes [name]))))
