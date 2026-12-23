@@ -1,0 +1,62 @@
+# GitHub
+
+`fb github` calls GitHub's REST API (never the `gh` program) and returns
+a bucket: the value is GitHub's answer, parsed from JSON; the log has one
+line per request (`POST /repos/o/r/issues -> 201`); an error status, or no
+answer at all, is a bucket error with GitHub's message.
+
+## The token and the address
+
+- The token is `GITHUB_TOKEN`, or is read from a secret store with
+  `--credential-source source:key` or `FB_CREDENTIAL_SOURCE`: the Linux keyring, the
+  macOS Keychain, Windows Credential Manager or git's credential helper
+  (see [Secrets](secrets.md)). In the devenv shell, `GITHUB_TOKEN=...` or
+  `FB_CREDENTIAL_SOURCE=...` can go in a `.env` file at the repository's root (it
+  is not committed). A fine-grained token needs the permission the call
+  does: **Issues: Read and write** to open issues.
+- The token is only ever sent in the Authorization header. It is kept
+  marked secret, so it shows as `<redacted>` in logs, files and traces.
+- Without a token, requests go out unauthenticated (enough to read public
+  repositories) and a warning says so.
+- The API's address is `GITHUB_API_URL` (set in GitHub Actions and on
+  GitHub Enterprise Server), else `https://api.github.com`.
+- The repository is `-R`/`--repo` (`:repo`), else `GITHUB_REPOSITORY`
+  (set in GitHub Actions).
+
+## Commands
+
+| Command | Does | Options |
+|---|---|---|
+| `fb github issue create` | opens an issue; the value is `{:number :title :state :url}` | `-t`/`--title` (required), `-b`/`--body` (Markdown), `-l`/`--labels` (again for more), `-a`/`--assignees`, `-R`/`--repo`, `--credential-source` |
+| `fb github api <path>` | any REST API call | `--method` (`GET` default, `POST`, `PATCH`, `PUT`, `DELETE`), `--body` (JSON), `--credential-source` |
+
+Both also take the [output options](output.md).
+
+```bash
+fb github issue create -R owner/name -t "Broken link" -b "In the README..." -l bug
+fb github api /repos/owner/name
+fb github api /repos/owner/name/issues --method POST --body '{"title": "x"}'
+```
+
+```
+... INFO    :POST /repos/stoating/fun-bucket/issues -> 201
+... INFO    :opened issue #1: https://github.com/stoating/fun-bucket/issues/1
+
+=== Bucket Value ===
+{:number 1, :title "...", :state "open", :url "https://github.com/stoating/fun-bucket/issues/1"}
+```
+
+## In Clojure
+
+```clojure
+(require '[fun-bucket.github.core :as github])
+
+(github/create-issue :repo "owner/name" :title "Broken link" :body "In the README...")
+(github/request :get "/repos/owner/name")                     ; any call, the body as data
+(github/request :post "/repos/owner/name/issues" :body {:title "x"} :query {"page" 1})
+(github/api :path "/repos/owner/name" :method "GET")          ; as the command line takes it
+```
+
+Each takes `:token` (a string, or a value marked with
+`bucket.log.secret/mark`), `:credential-source` (`"source:key"`) and `:api-url`
+to override the environment.

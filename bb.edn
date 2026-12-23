@@ -1,0 +1,30 @@
+{:paths ["bb"]
+ :tasks
+ {agent-config
+  {:doc "Connect coding agents to clojure-mcp: bb agent-config claude codex copilot gemini"
+   :requires ([agent-config])
+   :task (apply agent-config/-main *command-line-args*)}
+
+  test:bb
+  {:doc "Run the tests of the babashka scripts in bb/"
+   :requires ([clojure.test :as t]
+              [agent-config-test]
+              [lib-tests-test])
+   :task (let [{:keys [fail error]} (t/run-tests 'agent-config-test 'lib-tests-test)]
+           (when (pos? (+ fail error))
+             (System/exit 1)))}
+
+  test:lib
+  {:doc "Run the tests under babashka (skips the JVM-only *_jvm_test.clj files)"
+   :extra-deps {io.github.stoating/fun-bucket {:local/root "."}}
+   :extra-paths ["test"]
+   :requires ([lib-tests])
+   :task (lib-tests/-main)}
+
+  build:cli
+  {:doc "Build fb: target/fb.jar and target/fb, the command that runs it (see cli/bb.edn)"
+   :task (shell {:dir "cli"} "bb build")}
+
+  test:cli
+  {:doc "Run the tests of fb, the command line (see cli/bb.edn)"
+   :task (shell {:dir "cli"} "bb test")}}}

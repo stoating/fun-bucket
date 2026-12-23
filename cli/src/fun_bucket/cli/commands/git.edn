@@ -1,0 +1,59 @@
+;; `fb git ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["add"]
+  :fn fun-bucket.git.core/add
+  :doc "Stage changes: git add"
+  :args->opts {:rest :paths}
+  :spec {:paths {:desc "Paths to stage" :coerce []}
+         :all {:desc "Every change, deletions included" :alias :A :coerce :boolean}
+         :update {:desc "Only files git already tracks" :alias :u :coerce :boolean}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["diff"]
+  :fn fun-bucket.git.core/diff
+  :doc "Show changes: git diff"
+  :args->opts {:rest :paths}
+  :spec {:paths {:desc "Paths to limit it to" :coerce []}
+         :staged {:desc "The staged changes" :alias :cached :coerce :boolean}
+         :stat {:desc "A summary per file" :coerce :boolean}
+         :name-only {:desc "Only the names of changed files" :coerce :boolean}
+         :name-status {:desc "The names and how each changed" :coerce :boolean}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["config"]
+  :fn fun-bucket.git.core/config
+  :doc "Read or write a setting: git config"
+  :args->opts [:key :value]
+  :spec {:key {:desc "The setting, e.g. user.name"}
+         :value {:desc "Its new value"}
+         :list {:desc "Every setting" :alias :l :coerce :boolean}
+         :unset {:desc "Remove the setting" :coerce :boolean}
+         :global {:desc "Your own settings, not the repository's" :coerce :boolean}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["commit"]
+  :fn fun-bucket.git.core/commit
+  :doc "Record the staged changes: git commit"
+  :spec {:message {:desc "The message; give it again for more paragraphs" :alias :m :coerce []}
+         :all {:desc "Stage every change to tracked files first" :alias :a :coerce :boolean}
+         :amend {:desc "Replace the last commit" :coerce :boolean}
+         :allow-empty {:desc "Commit even without changes" :coerce :boolean}
+         :author {:desc "\"Name <email>\""}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}
+
+ {:cmds ["push"]
+  :fn fun-bucket.git.core/push
+  :doc "Send commits to a remote: git push"
+  :args->opts [:remote :branch]
+  :spec {:remote {:desc "The remote, e.g. origin"}
+         :branch {:desc "The branch or refspec"}
+         :set-upstream {:desc "Remember the remote branch" :alias :u :coerce :boolean}
+         :force-with-lease {:desc "Overwrite, unless someone else pushed" :coerce :boolean}
+         :force {:desc "Overwrite the remote branch" :alias :f :coerce :boolean}
+         :tags {:desc "Push tags too" :coerce :boolean}
+         :dry-run {:desc "Only show what would be pushed" :alias :n :coerce :boolean}
+         :dir {:desc "The repository's directory (default: the current one)"}}
+  :needs {:programs ["git"]}}]

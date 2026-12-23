@@ -1,0 +1,19 @@
+;; `fb github ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["api"]
+  :fn fun-bucket.github.core/api
+  :doc "Call any GitHub REST API path: fb github api /repos/owner/name"
+  :args->opts [:path]
+  :spec {:path {:desc "The path after the API's address"}
+         :method {:desc "GET, POST, PATCH, PUT or DELETE" :default "GET"}
+         :body {:desc "The request body, as JSON"}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["issue" "create"]
+  :fn fun-bucket.github.core/create-issue
+  :doc "Open an issue: fb github issue create --repo owner/name --title ..."
+  :spec {:title {:desc "The title" :alias :t}
+         :body {:desc "The description, Markdown" :alias :b}
+         :labels {:desc "A label (give it again for more)" :alias :l :coerce []}
+         :assignees {:desc "A login to assign (give it again for more)" :alias :a :coerce []}
+         :repo {:desc "owner/name (default: GITHUB_REPOSITORY)" :alias :R}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}]

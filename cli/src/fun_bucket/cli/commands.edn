@@ -1,0 +1,11 @@
+;; fb's command groups, in help order. Each group's file has one row per command:
+;;   :cmds        words after the group's: ["issue" "create"]
+;;   :fn          called with the options as keyword args; returns a bucket
+;;   :doc         one line for the help
+;;   :args->opts  where positional words go: [:key :value], or {:rest :paths}
+;;   :spec        babashka.cli options
+;;   :needs       checked before :fn's namespace is loaded:
+;;                {:env [...] :programs [...] :deps {lib coord}}
+[{:word "git"    :commands "fun_bucket/cli/commands/git.edn"}
+ {:word "github" :commands "fun_bucket/cli/commands/github.edn"}
+ {:word "secret" :commands "fun_bucket/cli/commands/secret.edn"}]

@@ -1,0 +1,42 @@
+;; fb, the command line of fun-bucket: its own small project, apart from the
+;; library. It uses the library the way any project would (a dependency on
+;; the directory above), and is built into one jar run by babashka.
+;;
+;;   bb build    target/fb.jar, and target/fb that runs it
+;;   bb test     the CLI's tests
+;;   bb fb ...   run fb from source, without building
+{:paths ["src"]
+ ;; babashka has these built in: leaving them out keeps the jar small.
+ :deps {io.github.stoating/fun-bucket {:local/root ".."
+                                       :exclusions [org.clojure/clojure
+                                                    cheshire/cheshire
+                                                    org.babashka/http-client]}}
+ :tasks
+ {build
+  {:doc "Build ../target/fb.jar and ../target/fb, the command that runs it"
+   :requires ([babashka.fs :as fs])
+   :task (let [jar-file "../target/fb.jar"
+               launcher "../target/fb"]
+           (fs/create-dirs "../target")
+           (fs/delete-if-exists jar-file)
+           (shell "bb uberjar" jar-file "-m" "fun-bucket.cli.core")
+           ;; Runs the jar next to it, wherever the two are copied.
+           (spit launcher (str "#!/usr/bin/env sh\n"
+                               "# fb, the command line of fun-bucket. Needs babashka (bb) on PATH.\n"
+                               "exec bb \"$(dirname \"$0\")/fb.jar\" \"$@\"\n"))
+           (fs/set-posix-file-permissions launcher "rwxr-xr-x")
+           (println "built" jar-file "and" launcher))}
+
+  test
+  {:doc "Run the CLI's tests"
+   :extra-paths ["test" "../test"]
+   :requires ([clojure.test :as t]
+              [fun-bucket.cli.core-test])
+   :task (let [{:keys [fail error]} (t/run-tests 'fun-bucket.cli.core-test)]
+           (when (pos? (+ fail error))
+             (System/exit 1)))}
+
+  fb
+  {:doc "Run fb from source: bb fb git diff"
+   :requires ([fun-bucket.cli.core :as cli])
+   :task (apply cli/-main *command-line-args*)}}}

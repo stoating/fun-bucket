@@ -1,0 +1,39 @@
+{:deps {io.github.stoating/bucket {:local/root "../bucket"}
+        org.babashka/http-client  {:mvn/version "0.4.27"}
+        org.clojure/clojure       {:mvn/version "1.12.8"}}
+
+ :paths ["src"]
+
+ :aliases
+ {:dev
+  {:extra-deps {nrepl/nrepl                 {:mvn/version "1.8.0"}
+                cider/cider-nrepl           {:mvn/version "0.64.1"}
+                org.clojure/tools.namespace {:mvn/version "1.5.1"}}}
+
+  :nrepl
+  {:extra-deps {nrepl/nrepl                 {:mvn/version "1.8.0"}
+                cider/cider-nrepl           {:mvn/version "0.64.1"}
+                org.clojure/tools.namespace {:mvn/version "1.5.1"}}
+   :main-opts ["-m" "nrepl.cmdline"
+               "--middleware" "[cider.nrepl/cider-middleware]"]}
+
+  ;; clojure-mcp, pinned and resolved per-repo (no user-level tool install).
+  ;; :replace-deps mirrors `clojure -T` so its deps never mix with ours; it
+  ;; reaches the project through the running nREPL (.nrepl-port).
+  :mcp
+  {:replace-deps {io.github.bhauman/clojure-mcp {:git/tag "v0.7.0" :git/sha "bbb0a9f"}}
+   :replace-paths []
+   :exec-fn clojure-mcp.main/start
+   :exec-args {:config-profile :cli-assist}}
+
+  ;; clojure -T:build jar | deploy (see build.clj)
+  :build
+  {:deps {io.github.clojure/tools.build {:git/tag "v0.10.14" :git/sha "1176afd"}
+          slipset/deps-deploy           {:mvn/version "0.2.5"}}
+   :ns-default build}
+
+  :test
+  {:extra-paths ["test"]
+   :extra-deps {io.github.cognitect-labs/test-runner {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+   :main-opts ["-m" "cognitect.test-runner"
+               "-d" "test"]}}}
