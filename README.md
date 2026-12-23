@@ -121,7 +121,6 @@ bb test:lib                  # the test suite again, under babashka
 bb test:bb                   # the tests of the babashka scripts in bb/
 bb test:cli                  # the tests of fb, the command line
 bb build:cli                 # build target/fb.jar and target/fb; then fb ... in the shell
-clojure -T:build jar         # build target/fun-bucket-<version>.jar
 ```
 
 Coding agents can evaluate code in that REPL through

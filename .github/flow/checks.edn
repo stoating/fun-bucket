@@ -10,4 +10,4 @@
           {:id :cli-help   :name "The built fb runs"             :run ["target/fb" "--help"]}
           {:id :bb-scripts :name "Tests of the babashka scripts" :run ["bb" "test:bb"]}
           {:id :types      :name "Docstrings match the types"    :run ["bb" "types:check"]}
-          {:id :lint       :name "Lint"                          :run ["clj-kondo" "--lint" "src" "test" "bb" "build.clj" "cli/src" "cli/test"]}]}
+          {:id :lint       :name "Lint"                          :run ["clj-kondo" "--lint" "src" "test" "bb" "cli/src" "cli/test"]}]}

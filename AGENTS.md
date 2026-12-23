@@ -9,8 +9,10 @@ existing tools and APIs (the git program, GitHub's REST API, ...) that
 return [bucket](https://github.com/stoating/bucket)s. A wrapper adds only
 logs and errors as values, a better experience, and composability; it
 never reimplements the tool or keeps state of its own. Each one can be run from the
-command line or required from another project. It is published to Clojars
-as `io.github.stoating/fun-bucket`.
+command line or required from another project. It is internal: never
+published to Clojars (only bucket is), used from git by its commit (and
+tag), e.g. `io.github.stoating/fun-bucket {:git/url
+"https://github.com/stoating/fun-bucket.git" :git/sha "..."}`.
 
 It is the tooling library of the bucket family: bucket is the foundation
 it builds on, and flow-bucket (CI workflows) is made of its functions with
@@ -67,7 +69,6 @@ docs/                   for users: git.md, github.md, files.md, version.md, chec
                         and in Clojure), secrets.md, output.md (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
                         function's docstring, from its type); bb.edn runs them
-build.clj               the library jar and the Clojars deploy (`clojure -T:build jar|deploy`)
 .github/workflows/      test.yml (CI: flow-bucket's checks flow)
 .github/flow/           checks.edn (the checks CI runs: both test suites, the CLI's tests and build, the bb/ tests,
                         the docstrings in step with the types, lint)
@@ -178,7 +179,7 @@ bash, so they don't depend on the platform's shell.
 - Build the CLI: `bb build:cli` writes `target/fb.jar` and `target/fb`; in
   the devenv shell `fb` runs it. `bb --config cli/bb.edn fb ...` runs it
   from source.
-- Lint: `clj-kondo --lint src test bb build.clj cli/src cli/test` should
+- Lint: `clj-kondo --lint src test bb cli/src cli/test` should
   report no warnings.
 - REPL: `clojure -M:nrepl` (or `devenv up`) starts nREPL with CIDER
   middleware and writes `.nrepl-port`; clojure-mcp (the `:mcp` alias)

@@ -28,12 +28,6 @@
    :exec-fn clojure-mcp.main/start
    :exec-args {:config-profile :cli-assist}}
 
-  ;; clojure -T:build jar | deploy (see build.clj)
-  :build
-  {:deps {io.github.clojure/tools.build {:git/tag "v0.10.14" :git/sha "1176afd"}
-          slipset/deps-deploy           {:mvn/version "0.2.5"}}
-   :ns-default build}
-
   :test
   {:extra-paths ["test"]
    :extra-deps {io.github.cognitect-labs/test-runner {:git/tag "v0.5.1" :git/sha "dfb30dd"}
