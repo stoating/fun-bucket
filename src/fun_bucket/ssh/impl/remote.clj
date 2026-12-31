@@ -3,8 +3,8 @@
   (:require [bucket :as b]
             [clojure.string :as str]
             [fun-bucket.-base.program.core :as program]
+            [fun-bucket.-base.ssh.core :as ssh]
             [fun-bucket.-base.types.core :as t]
-            [fun-bucket.ssh.impl.connection :as connection]
             [fun-bucket.ssh.impl.types :as types]))
 
 (defn- missing
@@ -22,7 +22,7 @@
   {:malli/schema [:=> [:cat types/RunOptions] (t/bucket-of t/Lines)]}
   [{:keys [host command] :as options}]
   (or (missing "ssh/run" options [:host :command])
-      (connection/with-options options
+      (ssh/with-options options
         (fn [ssh-options]
           (program/run (concat ["ssh"] ssh-options [host "--"] command) nil (program-options options))))))
 
@@ -51,7 +51,7 @@
   {:malli/schema [:=> [:cat types/RsyncOptions] (t/bucket-of t/Lines)]}
   [options]
   (or (missing "ssh/rsync" options [:host :sources :dest])
-      (connection/with-options options
+      (ssh/with-options options
         (fn [ssh-options]
           (program/run (rsync-command options ssh-options) nil (program-options options))))))
 
@@ -62,7 +62,7 @@
   (-> ["ssh-keyscan" "-t" (str/join "," (or (seq types) ["ed25519"]))]
       (into (program/option "-p" (some-> port str)))
       (into (program/option "-T" (some-> connect-timeout str)))
-      (conj (connection/host-name host))))
+      (conj (ssh/host-name host))))
 
 (defn keyscan
   "ssh-keyscan exits 1, saying nothing, when it found no key: that failure is named here."
@@ -74,5 +74,5 @@
         (if (and (not (b/failed? ran)) (seq keys))
           (assoc ran :value keys)
           (b/fail (assoc (b/grab nil) :logs (:logs ran))
-                  {:message (str "no host key from " (connection/host-name host))
+                  {:message (str "no host key from " (ssh/host-name host))
                    :exit (-> ran :errors first :exit)})))))

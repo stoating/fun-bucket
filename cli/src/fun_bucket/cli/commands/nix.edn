@@ -1,0 +1,65 @@
+;; `fb nix ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["flake-check"]
+  :fn fun-bucket.nix.core/flake-check
+  :doc "Check a flake: nix flake check (fb nix flake-check, in the flake's folder)"
+  :args->opts [:flake]
+  :spec {:flake {}
+         :no-build {:coerce :boolean}
+         :dir {}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["nix"]}}
+
+ {:cmds ["build"]
+  :fn fun-bucket.nix.core/build
+  :doc "Build: nix build --no-link --print-out-paths (fb nix build .#nixosConfigurations.fra1-01.config.system.build.toplevel)"
+  :args->opts {:rest :installables}
+  :spec {:installables {:coerce []}
+         :dir {}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["nix"]}}
+
+ {:cmds ["anywhere"]
+  :fn fun-bucket.nix.core/anywhere
+  :doc "ERASE a machine and install the flake's NixOS: nixos-anywhere (fb nix anywhere fra1-01 root@203.0.113.7)"
+  :args->opts [:node :target]
+  :spec {:node {}
+         :target {}
+         :flake {}
+         :extra-files {}
+         :phases {:desc "A phase (kexec, disko, install, reboot); give it again for more" :coerce []}
+         :build-on-remote {:coerce :boolean}
+         :package {}
+         :port {:alias :p :coerce :long}
+         :identity {:alias :i}
+         :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
+         :connect-timeout {:coerce :long}
+         :dir {}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["nix"]}}
+
+ {:cmds ["deploy"]
+  :fn fun-bucket.nix.core/deploy
+  :doc "Deploy a flake's node: deploy-rs, rolling back when it breaks (fb nix deploy fra1-01)"
+  :args->opts [:node]
+  :spec {:node {}
+         :flake {}
+         :hostname {}
+         :ssh-user {}
+         :skip-checks {:alias :s :coerce :boolean}
+         :dry-activate {:coerce :boolean}
+         :magic-rollback {:desc "true or false (default: the node's, on)" :coerce :boolean}
+         :confirm-timeout {:coerce :long}
+         :plain {:coerce :boolean}
+         :package {}
+         :port {:alias :p :coerce :long}
+         :identity {:alias :i}
+         :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
+         :host-key {}
+         :connect-timeout {:coerce :long}
+         :dir {}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["nix"]}}]

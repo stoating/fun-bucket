@@ -306,7 +306,7 @@
             printed (with-out-str (output/spill! traced output))]
         (is (= ["hi -n"] (:value ran)) (pr-str (:errors ran)))
         (is (= ["traced"] (:value traced)))
-        (is (str/includes? printed "fun-bucket.ssh.impl.connection/ssh-options"))))))
+        (is (str/includes? printed "fun-bucket.-base.ssh.core/ssh-options"))))))
 
 (deftest secret-sources
   (let [result (fb ["secret" "sources"])]

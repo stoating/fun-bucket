@@ -1,23 +1,13 @@
 (ns fun-bucket.ssh.core
   "ssh, rsync and ssh-keyscan as buckets: they run the programs, never prompting. The command line: docs/ssh.md."
-  (:require [bucket :as b]
-            [fun-bucket.-base.input.core :as input]
-            [fun-bucket.-base.secret.core :as secret]
+  (:require [fun-bucket.-base.input.core :as input]
+            [fun-bucket.-base.ssh.core :as ssh]
             [fun-bucket.-base.types.core :as t]
             [fun-bucket.ssh.impl.remote :as remote]
             [fun-bucket.ssh.impl.types :as types]))
 
 (def ^:private connection-keys
   #{:host :port :identity :key :key-source :host-key :connect-timeout :timeout-ms :stream})
-
-(defn- with-key
-  "Calls (f options) with :key read from :key-source, when given."
-  {:malli/schema [:=> [:cat types/Connection t/AnyFn] t/Bucket]}
-  [options f]
-  (if-let [reference (:key-source options)]
-    (b/pass (secret/lookup reference)
-            (fn [key] (f (assoc (dissoc options :key-source) :key key))))
-    (f options)))
 
 (defn run
   "Runs a command on the host: ssh host -- command; what it printed.
@@ -79,7 +69,7 @@
    ```"
   {:malli/schema [:=> [:cat (t/options types/RunOptions)] (t/bucket-of t/Lines)]}
   [& args]
-  (with-key (input/options "ssh/run" (into connection-keys #{:command :in}) args) remote/run))
+  (ssh/with-key (input/options "ssh/run" (into connection-keys #{:command :in}) args) remote/run))
 
 (defn rsync
   "Sends files to the host: rsync over ssh; what rsync said.
@@ -147,7 +137,7 @@
    ```"
   {:malli/schema [:=> [:cat (t/options types/RsyncOptions)] (t/bucket-of t/Lines)]}
   [& args]
-  (with-key (input/options "ssh/rsync" (into connection-keys #{:sources :dest :delete :mkpath :exclude}) args) remote/rsync))
+  (ssh/with-key (input/options "ssh/rsync" (into connection-keys #{:sources :dest :delete :mkpath :exclude}) args) remote/rsync))
 
 (defn keyscan
   "The host's public keys: ssh-keyscan, a known_hosts line each (the value to pin with :host-key).

@@ -13,6 +13,16 @@
   "How long to wait for the output once the program is gone (a child it left may hold the pipe)."
   5000)
 
+(def ^:private escape-code
+  "CSI (colours, cursor moves) and OSC (titles, links) sequences."
+  #"\u001B\[[0-?]*[ -/]*[@-~]|\u001B\][^\u0007\u001B]*(?:\u0007|\u001B\\)")
+
+(defn plain-text
+  {:trace :detail
+   :malli/schema [:=> [:cat :string] :string]}
+  [text]
+  (str/replace text escape-code ""))
+
 (defn- set-environment!
   "{:trace false}: it reveals the env's secrets."
   {:trace false
@@ -79,14 +89,15 @@
 (defn run
   "Starts `command` and waits for it: what it left (t/Ran). Throws when it can't be started."
   {:malli/schema [:=> [:cat t/Command t/Dir t/ProgramOptions] t/Ran]}
-  [command dir {:keys [in timeout-ms stream] :as options}]
+  [command dir {:keys [in timeout-ms stream plain] :as options}]
   (let [process (.start ^ProcessBuilder (builder command dir options))
         _ (write-in! process in)
         out (read-lines (.getInputStream process) stream)
         err (read-lines (.getErrorStream process) stream)
-        done? (finished? process timeout-ms)]
+        done? (finished? process timeout-ms)
+        kept (if plain plain-text identity)]
     (when-not done? (stop! process))
     (cond-> {:exit (.exitValue process)
-             :out (deref out drain-ms "")
-             :err (deref err drain-ms "")}
+             :out (kept (deref out drain-ms ""))
+             :err (kept (deref err drain-ms ""))}
       (not done?) (assoc :timed-out true))))

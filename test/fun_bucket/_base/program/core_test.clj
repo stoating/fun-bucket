@@ -60,6 +60,16 @@
       (is (= ["out"] (:value result)))
       (is (= ["$ sh -c \"echo out; echo err >&2\"" "err"] (messages result)))
       (is (= #{"out" "err"} (set (str/split-lines (str printed)))))))
+  (testing ":plain strips escape codes from what is kept; the stream keeps them"
+    (let [printed (java.io.StringWriter.)
+          coloured "printf '\\033[38;5;51mINFO\\033[0m done\\n'; printf '\\033]0;title\\007err\\n' >&2"
+          result (binding [*err* printed]
+                   (program/run ["sh" "-c" coloured] nil {:plain true :stream true}))]
+      (is (= ["INFO done"] (:value result)))
+      (is (= "err" (second (messages result))))
+      (is (str/includes? (str printed) "\u001B[38;5;51m"))))
+  (testing "without :plain they are kept"
+    (is (= ["\u001B[1mbold\u001B[0m"] (:value (program/run ["sh" "-c" "printf '\\033[1mbold\\033[0m\\n'"] nil)))))
   (testing "without :stream nothing is printed"
     (let [printed (java.io.StringWriter.)]
       (binding [*err* printed] (program/run ["echo" "quiet"] nil))

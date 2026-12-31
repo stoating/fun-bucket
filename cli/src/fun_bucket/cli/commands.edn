@@ -15,4 +15,5 @@
  {:word "version" :commands "fun_bucket/cli/commands/version.edn"}
  {:word "checks"  :commands "fun_bucket/cli/commands/checks.edn"}
  {:word "secret"  :commands "fun_bucket/cli/commands/secret.edn"}
- {:word "ssh"     :commands "fun_bucket/cli/commands/ssh.edn"}]
+ {:word "ssh"     :commands "fun_bucket/cli/commands/ssh.edn"}
+ {:word "nix"     :commands "fun_bucket/cli/commands/nix.edn"}]

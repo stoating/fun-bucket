@@ -96,6 +96,22 @@
   "What a finished program left: its exit, what it printed; :timed-out when it was stopped."
   [:map [:exit :int] [:out :string] [:err :string] [:timed-out {:optional true} :boolean]])
 
+(def Port [:int {:min 1 :max 65535}])
+
+(def HostKey
+  "A host's public key, \"ssh-ed25519 AAAA...\"; a known_hosts or .pub line holding one will do."
+  :string)
+
+(def SshConnection
+  "How to reach a host over SSH, beyond its address: what _base ssh takes."
+  [:map
+   [:port {:optional true} [:maybe Port]]
+   [:identity {:optional true} [:maybe :string]]
+   [:key {:optional true} [:maybe Token]]
+   [:key-source {:optional true} [:maybe Reference]]
+   [:host-key {:optional true} [:maybe HostKey]]
+   [:connect-timeout {:optional true} [:maybe [:int {:min 1}]]]])
+
 (def ProgramOptions
   "_base program's run options."
   [:map
@@ -103,7 +119,9 @@
     [:map-of :string [:maybe [:or :string Secret]]]]
    [:in {:optional true :description "Text given to the program on stdin (may be marked secret)"} [:or :string Secret]]
    [:timeout-ms {:optional true :description "Stop the program after this many milliseconds, failing the bucket"} [:int {:min 1}]]
-   [:stream {:optional true :description "Also print each line to stderr as it arrives"} Flag]])
+   [:stream {:optional true :description "Also print each line to stderr as it arrives"} Flag]
+   [:plain {:optional true :description "Strip terminal colours and other escape codes from what is kept (not from what streams)"}
+    Flag]])
 
 (def Method
   "An HTTP method: :get, :post, ..."

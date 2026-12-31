@@ -29,8 +29,8 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   _base/                the standard, reusable pieces every tool builds on (the _ keeps it first)
     types/core.clj      the types every tool shares (Dir, Lines, Secret, ...; options, bucket-of)
     input/core.clj      options (keyword args, checked), environment ({:trace false})
-    program/core.clj    run any program as a bucket (options: env, stdin, timeout, stream to stderr); flag, option,
-                        after-dashes to build its args; installed?
+    program/core.clj    run any program as a bucket (options: env, stdin, timeout, stream to stderr, plain: no
+                        escape codes kept); flag, option, after-dashes to build its args; installed?
     program/impl/       process (ProcessBuilder: env with secrets revealed only there, stdin, output read as it
                         comes, timeout that stops the program and its children)
     http/core.clj       call a JSON API as a bucket (request, json-text); the token's last stop (authorize);
@@ -39,6 +39,10 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
     path/core.clj       paths kept inside a folder: relative-path?, path-problem (links), check-paths, file-tree
     edn/core.clj        read-edn: an EDN file as a bucket
     secret/core.clj     lookup ("source:key", always marked secret): reading secrets, for any tool
+    ssh/core.clj        reaching a host over SSH, for any tool: ssh-options (BatchMode, port, key, pinned host key),
+                        with-options (a key or pinned host in private temporary files while f runs), with-key
+                        (:key-source), with-throwaway-known-hosts, host-key, host-name
+    ssh/impl/           files (the private folder, the key, known_hosts)
     secret/impl/        reference (parsing), sources (env, git-credential, keyring, keychain, windows;
                         raw text only in {:trace false} fns), windows (the PowerShell that calls CredRead)
   git/core.clj          front door: add, diff, config, commit, push, tag; head, branch, root, status, tag-exists
@@ -48,8 +52,10 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
                         add-summary, run-info, workflow-commit (GitHub Actions, from inside a run)
   secret/core.clj       front door of `fb secret`: check (found, never shown), sources (which work here)
   ssh/core.clj          front door: run, rsync, keyscan (the ssh, rsync, ssh-keyscan programs; never prompting)
-  ssh/impl/             connection (ssh's options; a pinned host key and a key given as text, in private temporary
-                        files only while it runs), remote (run, rsync, keyscan), types
+  ssh/impl/             remote (run, rsync, keyscan; the connection is _base ssh's), types
+  nix/core.clj          front door: flake-check, build, anywhere (nixos-anywhere), deploy (deploy-rs); the last two
+                        through nix run --inputs-from the flake, at the versions its lock pins
+  nix/impl/             commands, types
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
                         _base http), api (any call from text), issues, actions (outputs, summary, run info),
                         workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
@@ -71,12 +77,12 @@ cli/                    fb, the command line: its own babashka project (cli/bb.e
   src/fun_bucket/cli/core.clj          the runner: finds the command, parses, checks needs, loads the tool (traced with --trace), spills
   src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
                                        needs, tracing (what --trace records), output (spill with fb's options)
-  src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret, ssh) and the file
+  src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret, ssh, nix) and the file
                                        of its commands, in help order
-  src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn, ssh.edn: one row
+  src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn, ssh.edn, nix.edn: one row
                                        per command
   test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
-docs/                   for users: git.md, github.md, files.md, version.md, checks.md, ssh.md (the commands, in the CLI
+docs/                   for users: git.md, github.md, files.md, version.md, checks.md, ssh.md, nix.md (the commands, in the CLI
                         and in Clojure), secrets.md, output.md (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
                         function's docstring, from its type); bb.edn runs them
