@@ -18,4 +18,5 @@
  {:word "ssh"     :commands "fun_bucket/cli/commands/ssh.edn"}
  {:word "nix"     :commands "fun_bucket/cli/commands/nix.edn"}
  {:word "digitalocean" :commands "fun_bucket/cli/commands/digitalocean.edn"}
- {:word "http"    :commands "fun_bucket/cli/commands/http.edn"}]
+ {:word "http"    :commands "fun_bucket/cli/commands/http.edn"}
+ {:word "sops"    :commands "fun_bucket/cli/commands/sops.edn"}]

@@ -2,6 +2,7 @@
   (:require [bucket :as b]
             [bucket.log.secret :as secret]
             [clojure.java.io :as io]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [fun-bucket.-base.ssh.core :as ssh])
   (:import (java.nio.file Files LinkOption)
@@ -34,6 +35,20 @@
 
 (defn- permissions [path]
   (PosixFilePermissions/toString (Files/getPosixFilePermissions (.toPath (io/file path)) (make-array LinkOption 0))))
+
+(deftest accept-new-host-key
+  (testing "a throwaway known_hosts that takes the key shown"
+    (let [seen (atom nil)]
+      (ssh/with-options {:accept-new-host-key true}
+        (fn [options] (reset! seen options) (b/grab nil)))
+      (is (= ["-o" "BatchMode=yes" "-o" "StrictHostKeyChecking=accept-new"] (take 4 @seen)))
+      (is (= "-o" (nth @seen 4)))
+      (is (str/starts-with? (nth @seen 5) "UserKnownHostsFile="))
+      (is (= ["-o" "GlobalKnownHostsFile=/dev/null"] (drop 6 @seen)))
+      (is (not (.exists (io/file (subs (nth @seen 5) (count "UserKnownHostsFile="))))))))
+  (testing "not with a pinned key too"
+    (is (= "give :host-key (pin it) or :accept-new-host-key (trust what it shows), not both"
+           (-> (ssh/with-options {:accept-new-host-key true :host-key a-key} (fn [_] (b/grab nil))) :errors first :message)))))
 
 (deftest with-throwaway-known-hosts
   (let [seen (atom nil)

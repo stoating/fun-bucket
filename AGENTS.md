@@ -40,11 +40,13 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
     edn/core.clj        read-edn: an EDN file as a bucket
     secret/core.clj     lookup ("source:key", always marked secret): reading secrets, for any tool
     ssh/core.clj        reaching a host over SSH, for any tool: ssh-options (BatchMode, port, key, pinned host key),
-                        with-options (a key or pinned host in private temporary files while f runs), with-key
-                        (:key-source), with-throwaway-known-hosts, host-key, host-name
+                        with-options (a key, a pinned host or accept-new in private temporary files while f
+                        runs), with-key (:key-source), with-throwaway-known-hosts, host-key, host-name
     ssh/impl/           files (the private folder, the key, known_hosts)
     wait/core.clj       until: an attempt again and again until it is done or the time is up (pause!: tests
                         replace it)
+    retry/core.clj      retrying: a function again while it fails (the CLI's --retry, the flows); refusal: a
+                        function marked {:fun-bucket/once} is never retried
     secret/impl/        reference (parsing), sources (env, git-credential, keyring, keychain, windows;
                         raw text only in {:trace false} fns), windows (the PowerShell that calls CredRead)
   git/core.clj          front door: add, diff, config, commit, push, tag; head, branch, root, status, tag-exists
@@ -53,8 +55,9 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   github/core.clj       front door: request, api, create-issue (reads :credential-source); set-output,
                         add-summary, run-info, workflow-commit (GitHub Actions, from inside a run)
   secret/core.clj       front door of `fb secret`: check (found, never shown), sources (which work here)
-  ssh/core.clj          front door: run, rsync, keyscan (the ssh, rsync, ssh-keyscan programs; never prompting)
-  ssh/impl/             remote (run, rsync, keyscan; the connection is _base ssh's), types
+  ssh/core.clj          front door: run, wait, rsync, keyscan, keygen (the ssh, rsync, ssh-keyscan, ssh-keygen
+                        programs; never prompting)
+  ssh/impl/             remote (run, wait, rsync, keyscan, keygen; the connection is _base ssh's), types
   nix/core.clj          front door: flake-check, build, anywhere (nixos-anywhere), deploy (deploy-rs); the last two
                         through nix run --inputs-from the flake, at the versions its lock pins
   nix/impl/             commands, types
@@ -64,6 +67,8 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   digitalocean/impl/    client (address, token, all-pages), droplets, domains, account (and api), types
   http/core.clj         front door: check (one GET, judged by status and page), wait (until it passes)
   http/impl/            checks (over _base http's send-request), types
+  sops/core.clj         front door: recipient (ssh-to-age), updatekeys (sops updatekeys -y)
+  sops/impl/            keys, types
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
                         _base http), api (any call from text), issues, actions (outputs, summary, run info),
                         workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
@@ -86,13 +91,14 @@ cli/                    fb, the command line: its own babashka project (cli/bb.e
   src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
                                        needs, tracing (what --trace records), output (spill with fb's options)
   src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret, ssh, nix,
-                                       digitalocean, http) and the file of its commands, in help order
+                                       digitalocean, http, sops) and the file of its commands, in help order
   src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn,
-                                       ssh.edn, nix.edn, digitalocean.edn, http.edn: one row per command
+                                       ssh.edn, nix.edn, digitalocean.edn, http.edn, sops.edn: one row
+                                       per command
   test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
 docs/                   for users: git.md, github.md, files.md, version.md, checks.md, ssh.md, nix.md,
-                        digitalocean.md, http.md (the commands, in the CLI and in Clojure), secrets.md, output.md
-                        (formats, files, --trace)
+                        digitalocean.md, http.md, sops.md (the commands, in the CLI and in Clojure), secrets.md,
+                        output.md (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
                         function's docstring, from its type); bb.edn runs them
 .github/workflows/      test.yml (CI: flow-bucket's checks flow)
@@ -133,6 +139,11 @@ Rules for the layout:
   function holding raw secret text must not be reachable through a
   function value captured at load time (store vars, `#'f`), or `--trace`
   can't see around it.
+- A front door that must not run twice (a second try would make a second
+  droplet, a second issue, or erase again) carries `{:fun-bucket/once
+  true}` in its metadata, or `:unless-get` when it is an API call safe to
+  repeat only as a GET. `--retry` and `_base/retry` refuse it. A new tool
+  decides this for each function: say so in docs/retry.md.
 - Reading a secret never prompts: git runs with GIT_TERMINAL_PROMPT=0,
   empty GIT_ASKPASS/SSH_ASKPASS and GCM_INTERACTIVE=never. Tests that read
   missing credentials must not open a window on a developer's desktop.

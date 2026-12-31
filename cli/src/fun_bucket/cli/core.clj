@@ -1,6 +1,7 @@
 (ns fun-bucket.cli.core
   "fb: runs the command rows of commands.edn; loads a tool only when its command runs."
   (:require [bucket :as b]
+            [fun-bucket.-base.retry.core :as retry]
             [fun-bucket.cli.impl.arguments :as arguments]
             [fun-bucket.cli.impl.commands :as commands]
             [fun-bucket.cli.impl.help :as help]
@@ -14,13 +15,22 @@
   (b/pass (needs/check-needs (:needs command))
           (fn [_] (b/grab parsed))))
 
+(defn- call-once
+  [command parsed tool args]
+  (if-let [level (tracing/trace-level parsed)]
+    (tracing/traced-call level (:fn command) tool args)
+    (apply tool args)))
+
 (defn- call-tool
+  "With --retry, again while it fails; a tool marked {:fun-bucket/once} refuses, before it runs."
   [command parsed]
   (let [tool (requiring-resolve (:fn command))
         args (mapcat identity (options/tool-options parsed))]
-    (if-let [level (tracing/trace-level parsed)]
-      (tracing/traced-call level (:fn command) tool args)
-      (apply tool args))))
+    (if-let [retrying (options/retry-options parsed)]
+      (if-let [why (retry/refusal tool args)]
+        (b/fail (b/grab nil) (str "fb " (commands/command-name command) ": --retry refused: " why))
+        (retry/retrying (fn [& _] (call-once command parsed tool args)) [] retrying))
+      (call-once command parsed tool args))))
 
 (defn run
   "[bucket output-options], without printing or exiting."

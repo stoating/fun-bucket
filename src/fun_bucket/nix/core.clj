@@ -145,7 +145,8 @@
    ;; Secret
    [:fn bucket.log.secret/secret?]
    ```"
-  {:malli/schema [:=> [:cat (t/options types/AnywhereOptions)] (t/bucket-of t/Lines)]}
+  {:fun-bucket/once true
+   :malli/schema [:=> [:cat (t/options types/AnywhereOptions)] (t/bucket-of t/Lines)]}
   [& args]
   (ssh/with-key (input/options "nix/anywhere"
                                (-> run-keys

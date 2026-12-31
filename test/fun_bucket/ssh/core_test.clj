@@ -68,6 +68,45 @@
               (ssh/rsync (assoc (reach server) :sources [(str local "/app/")] :dest dest :delete true))
               (is (not (.exists (io/file dest "conf" "a.edn")))))))))))
 
+(deftest waiting
+  (sshd/with-sshd
+    (fn [{:keys [port host-key identity] :as server}]
+      (testing "pinned: in at once"
+        (let [result (ssh/wait (assoc (reach server) :interval-ms 0))]
+          (is (not (b/failed? result)) (message result))
+          (is (str/starts-with? (last (mapv :value (:logs result))) "ssh 127.0.0.1: done after 1 try, "))))
+      (testing "a host whose key we don't know yet: accepted, kept out of known_hosts"
+        (let [result (ssh/wait :host "127.0.0.1" :port port :identity identity :accept-new-host-key true
+                               :connect-timeout 5 :interval-ms 0)]
+          (is (not (b/failed? result)) (message result))))
+      (testing "a command that must succeed"
+        (is (= ["ready"] (:value (ssh/wait (assoc (reach server) :command ["echo" "ready"] :interval-ms 0))))))
+      (testing "the wrong key never gets in: time up, with ssh's reason"
+        (let [result (ssh/wait (assoc (reach server) :host-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPE4e2XbxX/9sRQEeRmY+Y7ZN2xxAKpKEBKP/n1a82Yx"
+                                      :timeout-ms 1 :interval-ms 0))]
+          (is (str/includes? (message result) "ssh 127.0.0.1: still not done after "))
+          (is (str/includes? (message result) "Host key verification failed"))
+          (is (some? host-key)))))))
+
+(deftest keygen
+  (dirs/with-dir {}
+    (fn [dir]
+      (let [path (str dir "/files/etc/ssh/ssh_host_ed25519_key")
+            result (ssh/keygen :path path :comment "fra1-02")]
+        (testing "the pair, in folders only you can read; the public part as a pin"
+          (is (not (b/failed? result)) (message result))
+          (is (= {:private path :public (str path ".pub")} (dissoc (:value result) :host-key)))
+          (is (re-matches #"ssh-ed25519 [A-Za-z0-9+/=]+" (:host-key (:value result))))
+          (is (str/ends-with? (str/trim (slurp (str path ".pub"))) " fra1-02"))
+          (is (= "rwx------" (java.nio.file.attribute.PosixFilePermissions/toString
+                              (java.nio.file.Files/getPosixFilePermissions
+                               (.toPath (io/file dir "files")) (make-array java.nio.file.LinkOption 0))))))
+        (testing "an existing key is never overwritten"
+          (let [before (slurp path)]
+            (is (= (str "ssh/keygen: " path " (or its .pub) is already there; it is never overwritten")
+                   (message (ssh/keygen :path path))))
+            (is (= before (slurp path)))))))))
+
 (deftest unreachable
   (testing "nothing listening: a failure, not a hang or a prompt"
     (let [result (ssh/run :host "127.0.0.1" :port 1 :connect-timeout 2 :command ["true"]

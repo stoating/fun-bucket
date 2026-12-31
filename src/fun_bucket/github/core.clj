@@ -104,7 +104,8 @@
    ;; Secret
    [:fn bucket.log.secret/secret?]
    ```"
-  {:malli/schema [:=> [:cat (t/options types/ApiOptions)] t/Bucket]}
+  {:fun-bucket/once :unless-get
+   :malli/schema [:=> [:cat (t/options types/ApiOptions)] t/Bucket]}
   [& args]
   (with-token (input/options "github/api" #{:path :method :body :token :credential-source :api-url} args)
     api/call))
@@ -149,7 +150,8 @@
    ;; Secret
    [:fn bucket.log.secret/secret?]
    ```"
-  {:malli/schema [:=> [:cat (t/options types/IssueOptions)] (t/bucket-of types/Issue)]}
+  {:fun-bucket/once true
+   :malli/schema [:=> [:cat (t/options types/IssueOptions)] (t/bucket-of types/Issue)]}
   [& args]
   (with-token (input/options "github/create-issue"
                           #{:title :body :labels :assignees :repo :token :credential-source :api-url}

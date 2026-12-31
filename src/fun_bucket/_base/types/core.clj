@@ -110,6 +110,7 @@
    [:key {:optional true} [:maybe Token]]
    [:key-source {:optional true} [:maybe Reference]]
    [:host-key {:optional true} [:maybe HostKey]]
+   [:accept-new-host-key {:optional true} Flag]
    [:connect-timeout {:optional true} [:maybe [:int {:min 1}]]]])
 
 (def WaitOptions
@@ -119,6 +120,12 @@
    [:timeout-ms [:int {:min 1}]]
    [:interval-ms {:optional true} [:int {:min 0}]]
    [:retry-failures {:optional true} :boolean]])
+
+(def RetryOptions
+  "_base retry's retrying: how many more tries, and how long between them."
+  [:map
+   [:times [:int {:min 0}]]
+   [:interval-ms {:optional true} [:int {:min 0}]]])
 
 (def ProgramOptions
   "_base program's run options."

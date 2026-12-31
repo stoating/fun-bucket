@@ -66,6 +66,14 @@
    :spacing {:desc "Spaces per nesting level in text logs"
              :coerce :long
              :default-desc "4"}
+   :retry {:desc "Try the command again when it fails, up to this many more times (not for commands that must run once)"
+           :coerce :long
+           :default-desc "0, no retry"
+           :validate {:pred nat-int?
+                      :ex-msg (fn [{:keys [value]}] (str "--retry can't be " value "; it takes a number"))}}
+   :retry-interval-ms {:desc "How long to wait between tries"
+                       :coerce :long
+                       :default-desc "2000"}
    :stack-frames {:desc "Lines of an error's stack trace shown: a number, or all"
                   :default 5
                   :validate {:pred (fn [frames] (or (= "all" frames) (nat-int? frames)))
@@ -74,12 +82,21 @@
 
 (def fb-options-order
   "The order --help lists fb-spec in."
-  [:trace :trace-lines :stdout :file :stdout-format :file-format
+  [:trace :trace-lines :retry :retry-interval-ms :stdout :file :stdout-format :file-format
    :out-dir :out-name :timestamp :spacing :stack-frames])
+
+(def retry-keys #{:retry :retry-interval-ms})
 
 (defn output-options
   [options]
-  (select-keys options (keys fb-spec)))
+  (select-keys options (remove retry-keys (keys fb-spec))))
+
+(defn retry-options
+  "{:times :interval-ms} for _base retry, or nil without --retry."
+  [options]
+  (when (pos? (or (:retry options) 0))
+    (cond-> {:times (:retry options)}
+      (:retry-interval-ms options) (assoc :interval-ms (:retry-interval-ms options)))))
 
 (defn tool-options
   [options]

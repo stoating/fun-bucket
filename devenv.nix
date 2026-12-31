@@ -50,6 +50,10 @@ in {
       openssh # fb ssh, and the sshd its tests run
       ripgrep
       rsync
+      # fb sops, and its tests
+      age
+      sops
+      ssh-to-age
     ]
     # secret-tool, for fb's keyring secrets (Linux only)
     ++ lib.optionals pkgs.stdenv.isLinux [ libsecret ]

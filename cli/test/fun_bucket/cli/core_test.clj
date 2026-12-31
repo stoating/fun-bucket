@@ -6,6 +6,8 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
+            [fun-bucket.-base.http.core]
+            [fun-bucket.-base.wait.core]
             [fun-bucket.cli.core :as cli]
             [fun-bucket.cli.impl.commands :as commands]
             [fun-bucket.cli.impl.needs :as needs]
@@ -322,6 +324,35 @@
           (is (= ["fra1-02"] (map :name (:value listed))))
           (is (str/includes? printed "fun-bucket.digitalocean.impl.client/request"))
           (is (not (str/includes? printed fake-do/token))))))))
+
+(deftest retry-from-the-command-line
+  (testing "--retry tries again while it fails; every try is logged"
+    (let [answers (atom [{:status 502 :body ""} {:status 502 :body ""} {:status 200 :body "ok"}])]
+      (with-redefs [fun-bucket.-base.http.core/send-request (fn [_] (let [a (first @answers)] (swap! answers rest) a))
+                    fun-bucket.-base.wait.core/pause! (fn [_] nil)]
+        (let [result (fb ["http" "check" "https://x/" "--retry" "3" "--retry-interval-ms" "0"])]
+          (is (= 200 (:status (:value result))) (pr-str (:errors result)))
+          (is (= ["GET https://x/ -> 502" "try 1 of 4 failed (GET https://x/ -> 502: expected 2xx); trying again"
+                  "GET https://x/ -> 502" "try 2 of 4 failed (GET https://x/ -> 502: expected 2xx); trying again"
+                  "GET https://x/ -> 200"]
+                 (mapv :value (:logs result))))))))
+  (testing "a command that must run once refuses --retry, before it runs"
+    (let [cloud (atom (fake-do/account {}))]
+      (fake-do/with-digitalocean cloud
+        (fn []
+          (let [result (fb ["digitalocean" "droplet" "create" "x" "--region" "fra1" "--size" "s" "--image" "i"
+                            "--retry" "2"])]
+            (is (= ["fb digitalocean droplet create: --retry refused: fun-bucket.digitalocean.core/droplet-create runs once: retrying it could do it twice"]
+                   (error-messages result)))
+            (is (empty? (:requests @cloud))))
+          (testing "an api GET may be retried, a POST not"
+            (is (not (b/failed? (fb ["digitalocean" "api" "/v2/account" "--retry" "1"]))))
+            (is (b/failed? (fb ["digitalocean" "api" "/v2/droplets" "--method" "POST" "--retry" "1"]))))))))
+  (testing "without --retry, once"
+    (let [calls (atom 0)]
+      (with-redefs [fun-bucket.-base.http.core/send-request (fn [_] (swap! calls inc) {:status 502 :body ""})]
+        (fb ["http" "check" "https://x/"])
+        (is (= 1 @calls))))))
 
 (deftest secret-sources
   (let [result (fb ["secret" "sources"])]

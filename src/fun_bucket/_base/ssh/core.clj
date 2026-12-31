@@ -29,7 +29,8 @@
 (defn ssh-options
   "ssh's options for `connection`, given the files it was written to ({:key path :known-hosts path})."
   {:malli/schema [:=> [:cat t/SshConnection [:map [:key {:optional true} :string]
-                                                  [:known-hosts {:optional true} :string]]]
+                                                  [:known-hosts {:optional true} :string]
+                                                  [:throwaway-known-hosts {:optional true} :string]]]
                   [:vector :string]]}
   [{:keys [port identity connect-timeout]} files]
   (let [key-file (or (:key files) identity)]
@@ -40,7 +41,10 @@
       (:known-hosts files) (into ["-o" "StrictHostKeyChecking=yes"
                                   "-o" (str "UserKnownHostsFile=" (:known-hosts files))
                                   "-o" "GlobalKnownHostsFile=/dev/null"
-                                  "-o" (str "HostKeyAlias=" pinned-alias)]))))
+                                  "-o" (str "HostKeyAlias=" pinned-alias)])
+      (:throwaway-known-hosts files) (into ["-o" "StrictHostKeyChecking=accept-new"
+                                            "-o" (str "UserKnownHostsFile=" (:throwaway-known-hosts files))
+                                            "-o" "GlobalKnownHostsFile=/dev/null"]))))
 
 (defn- write-files!
   {:malli/schema [:=> [:cat :any t/SshConnection] [:map-of :keyword :string]]}
@@ -48,17 +52,22 @@
   (cond-> {}
     key (assoc :key (files/write-key! dir key))
     (:host-key connection) (assoc :known-hosts (files/write-known-hosts!
-                                                dir (str pinned-alias " " (host-key (:host-key connection)) "\n")))))
+                                                dir (str pinned-alias " " (host-key (:host-key connection)) "\n")))
+    (:accept-new-host-key connection) (assoc :throwaway-known-hosts (files/write-known-hosts! dir ""))))
 
 (defn with-options
-  "Calls (f ssh-options) with `connection`'s files written for as long as it runs, then removed."
+  "Calls (f ssh-options) with `connection`'s files written for as long as it runs, then removed.
+   :accept-new-host-key trusts whatever key the host shows, in a throwaway known_hosts (a host being reinstalled)."
   {:malli/schema [:=> [:cat t/SshConnection t/AnyFn] t/Bucket]}
   [connection f]
   (cond
     (and (:host-key connection) (not (host-key (:host-key connection))))
     (b/fail (b/grab nil) (str "not a host key (\"ssh-ed25519 AAAA...\"): " (:host-key connection)))
 
-    (not (or (:key connection) (:host-key connection)))
+    (and (:host-key connection) (:accept-new-host-key connection))
+    (b/fail (b/grab nil) "give :host-key (pin it) or :accept-new-host-key (trust what it shows), not both")
+
+    (not (or (:key connection) (:host-key connection) (:accept-new-host-key connection)))
     (f (ssh-options connection {}))
 
     :else

@@ -17,10 +17,12 @@ an unknown host is an error, not a question that hangs a workflow.
 | Command | Does | Options |
 |---|---|---|
 | `fb ssh run <host> -- <command...>` | `ssh host -- command` | `--stream`, `--timeout-ms` |
+| `fb ssh wait <host> [-- <command...>]` | `ssh host -- true` (or the command) until it succeeds: the host is up and lets us in | `--timeout-ms` (default 5 minutes), `--interval-ms` (default 5 s) |
 | `fb ssh rsync <host> <dest> <sources...>` | `rsync --archive --compress --rsh ssh ... sources host:dest` | `--delete`, `--mkpath` (make the dest's missing folders), `--exclude` (again for more) |
 | `fb ssh keyscan <host>` | `ssh-keyscan -t ed25519 host`: the host's key, a known_hosts line | `-p`/`--port`, `--types` (again for more), `--connect-timeout` |
+| `fb ssh keygen <path>` | `ssh-keygen -t ed25519 -N ''`: a key pair without a passphrase (a host key), its missing folders made private (700); never over an existing key. The value holds both paths and the public part as a pin (`:host-key`) | `--type`, `--comment` |
 
-`run` and `rsync` share how they reach the host:
+`run`, `wait` and `rsync` share how they reach the host:
 
 | Option | |
 |---|---|
@@ -28,6 +30,7 @@ an unknown host is an error, not a question that hangs a workflow.
 | `-i`/`--identity` | the private key file (only it is offered: `IdentitiesOnly=yes`) |
 | `--key-source source:key` | read the private key as a [secret](secrets.md); it is in a private temporary file only while the program runs (`:key` in Clojure takes the key itself, best marked secret) |
 | `--host-key "ssh-ed25519 AAAA..."` | pin the host: this key is the only one accepted, and no known_hosts file is read. A line from `keyscan` or a `.pub` file will do |
+| `--accept-new-host-key` | trust whatever key the host shows, in a throwaway known_hosts (never yours): for a host being reinstalled, whose key isn't known yet. Not with `--host-key` |
 | `--connect-timeout` | seconds to wait for the connection |
 | `--timeout-ms` | stop the program after this long, failing the bucket |
 | `--stream` | print each line to stderr as it arrives (for long runs), as well as collecting it |
@@ -38,6 +41,9 @@ it must not split or expand.
 
 ```bash
 fb ssh keyscan fra1-01.stoating.com
+fb ssh wait root@203.0.113.7 -i ~/.ssh/id_ed25519_protected --accept-new-host-key   # a fresh droplet
+fb ssh wait admin@fra1-02 --host-key "ssh-ed25519 AAAA..."                          # after the install
+fb ssh keygen /tmp/fra1-02-files/etc/ssh/ssh_host_ed25519_key --comment fra1-02
 fb ssh run fra1-01 -- uptime
 fb ssh run fra1-01 --host-key "ssh-ed25519 AAAA..." -- hostname
 fb ssh rsync fra1-01 /srv/app/releases/abc123 target/app.jar --mkpath
@@ -53,6 +59,11 @@ INFO    :$ ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFi
 === Bucket Value ===
 ["fra1-01"]
 ```
+
+With many keys in your agent, give the one the host knows with
+`--identity`: ssh offers the agent's keys one by one, and sshd gives up
+after six ("Too many authentication failures"). fb adds `IdentitiesOnly=yes`
+with it.
 
 ## In Clojure
 

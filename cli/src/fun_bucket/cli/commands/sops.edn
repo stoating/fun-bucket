@@ -1,0 +1,17 @@
+;; `fb sops ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["recipient"]
+  :fn fun-bucket.sops.core/recipient
+  :doc "A host's age recipient from its SSH public key: fb sops recipient --public-key-file host.pub"
+  :spec {:public-key {}
+         :public-key-file {}}
+  :needs {:programs ["ssh-to-age"]}}
+
+ {:cmds ["updatekeys"]
+  :fn fun-bucket.sops.core/updatekeys
+  :doc "Re-encrypt secrets for .sops.yaml's recipients: fb sops updatekeys secrets/fra1-01.yaml"
+  :args->opts {:rest :files}
+  :spec {:files {:coerce []}
+         :dir {}
+         :age-key-file {}
+         :age-key-source {:desc "Read your age key from source:key (env, git-credential, keyring, keychain, windows)"}}
+  :needs {:programs ["sops"]}}]

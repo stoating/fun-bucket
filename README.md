@@ -105,11 +105,13 @@ result holds git's error.
 - [Files](docs/files.md): paths kept inside a folder, copying folders (never through links), emptying one, reading EDN
 - [Versions](docs/version.md): checking a version, finding and setting it in files
 - [Checks](docs/checks.md): running a list of commands, all of them, and reporting how they went
-- [ssh](docs/ssh.md): running commands on a host, sending files with rsync, reading and pinning its host key
+- [ssh](docs/ssh.md): running commands on a host and waiting until it answers, sending files with rsync, reading, pinning and making host keys
 - [nix](docs/nix.md): flake checks, builds, installing NixOS on a machine (nixos-anywhere), deploying it (deploy-rs)
 - [DigitalOcean](docs/digitalocean.md): droplets (create, wait, resize, delete, their address), SSH keys, DNS records
 - [http](docs/http.md): is a site up: one check, or waiting until it passes
+- [sops](docs/sops.md): a host's age recipient, re-encrypting secrets for new recipients
 - [Secrets](docs/secrets.md): tokens from the environment, git's credential helper, the Linux keyring, the macOS Keychain or Windows Credential Manager
+- [Retry](docs/retry.md): `--retry` on every command, and the commands that run once
 - [Output](docs/output.md): formats (text, JSON lines, Elastic, OpenTelemetry), files, `--trace`
 
 ## Developing fun-bucket

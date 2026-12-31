@@ -12,14 +12,15 @@
             ["version" "check"] ["version" "find"] ["version" "write"] ["version" "published"]
             ["checks" "run"] ["checks" "check"]
             ["secret" "check"] ["secret" "sources"]
-            ["ssh" "run"] ["ssh" "rsync"] ["ssh" "keyscan"]
+            ["ssh" "run"] ["ssh" "wait"] ["ssh" "rsync"] ["ssh" "keyscan"] ["ssh" "keygen"]
             ["nix" "flake-check"] ["nix" "build"] ["nix" "anywhere"] ["nix" "deploy"]
             ["digitalocean" "account"] ["digitalocean" "api"]
             ["digitalocean" "droplet" "list"] ["digitalocean" "droplet" "get"] ["digitalocean" "droplet" "create"]
             ["digitalocean" "droplet" "delete"] ["digitalocean" "droplet" "action"] ["digitalocean" "droplet" "wait"]
             ["digitalocean" "droplet" "ipv4"] ["digitalocean" "action" "wait"] ["digitalocean" "ssh-key" "list"]
             ["digitalocean" "record" "list"] ["digitalocean" "record" "set"] ["digitalocean" "record" "delete"]
-            ["http" "check"] ["http" "wait"]]
+            ["http" "check"] ["http" "wait"]
+            ["sops" "recipient"] ["sops" "updatekeys"]]
            (map :cmds (commands/commands)))))
   (testing "every row names a function, its words and a doc"
     (doseq [command (commands/commands)]

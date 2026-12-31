@@ -84,7 +84,8 @@
    ;; Secret
    [:fn bucket.log.secret/secret?]
    ```"
-  {:malli/schema [:=> [:cat (t/options types/ApiOptions)] t/Bucket]}
+  {:fun-bucket/once :unless-get
+   :malli/schema [:=> [:cat (t/options types/ApiOptions)] t/Bucket]}
   [& args]
   (with-token (input/options "digitalocean/api" (into access-keys #{:path :method :body}) args) account/call))
 
@@ -210,7 +211,8 @@
    ;; Secret
    [:fn bucket.log.secret/secret?]
    ```"
-  {:malli/schema [:=> [:cat (t/options types/CreateDropletOptions)] (t/bucket-of types/Droplet)]}
+  {:fun-bucket/once true
+   :malli/schema [:=> [:cat (t/options types/CreateDropletOptions)] (t/bucket-of types/Droplet)]}
   [& args]
   (with-token (input/options "digitalocean/droplet-create" (into access-keys #{:name :region :size :image :ssh-keys :tags}) args) droplets/create))
 

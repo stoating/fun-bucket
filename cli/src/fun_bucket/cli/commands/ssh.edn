@@ -9,9 +9,26 @@
          :identity {:alias :i}
          :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
          :host-key {}
+         :accept-new-host-key {:coerce :boolean}
          :connect-timeout {:coerce :long}
          :timeout-ms {:coerce :long}
          :stream {:coerce :boolean}}
+  :needs {:programs ["ssh"]}}
+
+ {:cmds ["wait"]
+  :fn fun-bucket.ssh.core/wait
+  :doc "Wait until a host lets us in: fb ssh wait admin@fra1-02 --host-key \"ssh-ed25519 AAAA...\""
+  :args->opts [:host]
+  :after-dashes :command
+  :spec {:host {}
+         :port {:alias :p :coerce :long}
+         :identity {:alias :i}
+         :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
+         :host-key {}
+         :accept-new-host-key {:coerce :boolean}
+         :connect-timeout {:coerce :long}
+         :timeout-ms {:coerce :long}
+         :interval-ms {:coerce :long}}
   :needs {:programs ["ssh"]}}
 
  {:cmds ["rsync"]
@@ -28,6 +45,7 @@
          :identity {:alias :i}
          :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
          :host-key {}
+         :accept-new-host-key {:coerce :boolean}
          :connect-timeout {:coerce :long}
          :timeout-ms {:coerce :long}
          :stream {:coerce :boolean}}
@@ -41,4 +59,13 @@
          :port {:alias :p :coerce :long}
          :types {:desc "A key type (ed25519, ecdsa, rsa); give it again for more" :coerce []}
          :connect-timeout {:coerce :long}}
-  :needs {:programs ["ssh-keyscan"]}}]
+  :needs {:programs ["ssh-keyscan"]}}
+
+ {:cmds ["keygen"]
+  :fn fun-bucket.ssh.core/keygen
+  :doc "Make a key pair without a passphrase: fb ssh keygen /tmp/fra1-02-files/etc/ssh/ssh_host_ed25519_key --comment fra1-02"
+  :args->opts [:path]
+  :spec {:path {}
+         :type {}
+         :comment {}}
+  :needs {:programs ["ssh-keygen"]}}]
