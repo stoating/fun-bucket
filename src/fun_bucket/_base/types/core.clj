@@ -154,6 +154,7 @@
    [:token {:optional true} Token]
    [:body {:optional true} :string]
    [:query-params {:optional true} :map]
+   [:timeout {:optional true} [:int {:min 1}]]
    [:secret-answer {:optional true} :boolean]])
 
 (def Response

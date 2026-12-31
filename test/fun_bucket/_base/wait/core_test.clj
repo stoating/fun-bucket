@@ -33,12 +33,13 @@
     (is (= 3 (:value (wait/until (counting #{1 2}) (fn [n] (= 3 n))
                                  {:what "x" :timeout-ms 5000 :interval-ms 0 :retry-failures true})))))
   (testing "time up: a timeout error, with the last attempt's error"
-    (let [result (wait/until (counting #{2}) (fn [_] false)
+    (let [result (wait/until (fn [] (b/fail (b/grab nil) "not yet")) (fn [_] false)
                              {:what "never" :timeout-ms 1 :interval-ms 0 :retry-failures true})
           error-entry (first (:errors result))]
       (is (b/failed? result))
       (is (= 1 (count (:errors result))))
       (is (str/starts-with? (:message error-entry) "never: still not done after "))
+      (is (str/ends-with? (:message error-entry) "; last: not yet"))
       (is (:timeout error-entry))))
   (testing "it pauses between attempts"
     (let [pauses (atom [])]

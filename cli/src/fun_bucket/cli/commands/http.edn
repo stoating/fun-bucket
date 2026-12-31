@@ -1,0 +1,20 @@
+;; `fb http ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["check"]
+  :fn fun-bucket.http.core/check
+  :doc "Check a site once: fb http check https://staging.stoating.com/ --contains Stoating"
+  :args->opts [:url]
+  :spec {:url {}
+         :status {:coerce :long}
+         :contains {}
+         :request-timeout-ms {:coerce :long}}}
+
+ {:cmds ["wait"]
+  :fn fun-bucket.http.core/wait
+  :doc "Wait until a site passes the check: fb http wait https://staging.stoating.com/ --timeout-ms 300000"
+  :args->opts [:url]
+  :spec {:url {}
+         :status {:coerce :long}
+         :contains {}
+         :request-timeout-ms {:coerce :long}
+         :timeout-ms {:coerce :long}
+         :interval-ms {:coerce :long}}}]

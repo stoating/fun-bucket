@@ -62,6 +62,8 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
                         droplet-action, wait-for-action, wait-for-droplet, public-ipv4; ssh-keys; records,
                         record-set, record-delete (the REST API with a token, never doctl)
   digitalocean/impl/    client (address, token, all-pages), droplets, domains, account (and api), types
+  http/core.clj         front door: check (one GET, judged by status and page), wait (until it passes)
+  http/impl/            checks (over _base http's send-request), types
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
                         _base http), api (any call from text), issues, actions (outputs, summary, run info),
                         workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
@@ -84,13 +86,13 @@ cli/                    fb, the command line: its own babashka project (cli/bb.e
   src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
                                        needs, tracing (what --trace records), output (spill with fb's options)
   src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret, ssh, nix,
-                                       digitalocean) and the file of its commands, in help order
+                                       digitalocean, http) and the file of its commands, in help order
   src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn,
-                                       ssh.edn, nix.edn, digitalocean.edn: one row per command
+                                       ssh.edn, nix.edn, digitalocean.edn, http.edn: one row per command
   test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
 docs/                   for users: git.md, github.md, files.md, version.md, checks.md, ssh.md, nix.md,
-                        digitalocean.md (the commands, in the CLI and in Clojure), secrets.md, output.md (formats,
-                        files, --trace)
+                        digitalocean.md, http.md (the commands, in the CLI and in Clojure), secrets.md, output.md
+                        (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
                         function's docstring, from its type); bb.edn runs them
 .github/workflows/      test.yml (CI: flow-bucket's checks flow)

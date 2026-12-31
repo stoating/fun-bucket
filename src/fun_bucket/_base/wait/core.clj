@@ -40,10 +40,12 @@
           result
 
           (>= elapsed timeout-ms)
-          (b/fail (assoc result :errors [])
-                  (cond-> {:message (str what ": still not done after " (seconds elapsed) " s (" tries " tries)")
-                           :timeout true}
-                    failed? (assoc :last-error (-> result :errors first :message))))
+          (let [last-error (when failed? (-> result :errors first :message))]
+            (b/fail (assoc result :errors [])
+                    (cond-> {:message (str what ": still not done after " (seconds elapsed) " s (" tries " tries)"
+                                           (when last-error (str "; last: " last-error)))
+                             :timeout true}
+                      last-error (assoc :last-error last-error))))
 
           :else
           (do (pause! interval-ms)
