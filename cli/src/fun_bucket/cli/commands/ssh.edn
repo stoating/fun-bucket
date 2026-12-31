@@ -1,0 +1,44 @@
+;; `fb ssh ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["run"]
+  :fn fun-bucket.ssh.core/run
+  :doc "Run a command on a host: ssh host -- command (fb ssh run fra1-01 -- systemctl status nginx)"
+  :args->opts [:host]
+  :after-dashes :command
+  :spec {:host {}
+         :port {:alias :p :coerce :long}
+         :identity {:alias :i}
+         :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
+         :host-key {}
+         :connect-timeout {:coerce :long}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["ssh"]}}
+
+ {:cmds ["rsync"]
+  :fn fun-bucket.ssh.core/rsync
+  :doc "Send files to a host: rsync over ssh (fb ssh rsync fra1-01 /srv/app/releases/abc target/app.jar)"
+  :args->opts {:first [:host :dest] :rest :sources}
+  :spec {:host {}
+         :dest {}
+         :sources {:coerce []}
+         :delete {:coerce :boolean}
+         :mkpath {:coerce :boolean}
+         :exclude {:desc "A pattern to leave out; give it again for more" :coerce []}
+         :port {:alias :p :coerce :long}
+         :identity {:alias :i}
+         :key-source {:desc "Read the private key from source:key (env, git-credential, keyring, keychain, windows)"}
+         :host-key {}
+         :connect-timeout {:coerce :long}
+         :timeout-ms {:coerce :long}
+         :stream {:coerce :boolean}}
+  :needs {:programs ["rsync" "ssh"]}}
+
+ {:cmds ["keyscan"]
+  :fn fun-bucket.ssh.core/keyscan
+  :doc "Read a host's public key: ssh-keyscan (the value to pin with --host-key)"
+  :args->opts [:host]
+  :spec {:host {}
+         :port {:alias :p :coerce :long}
+         :types {:desc "A key type (ed25519, ecdsa, rsa); give it again for more" :coerce []}
+         :connect-timeout {:coerce :long}}
+  :needs {:programs ["ssh-keyscan"]}}]

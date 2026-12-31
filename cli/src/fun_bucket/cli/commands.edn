@@ -2,7 +2,9 @@
 ;;   :cmds        words after the group's: ["issue" "create"]
 ;;   :fn          called with the options as keyword args; returns a bucket
 ;;   :doc         one line for the help
-;;   :args->opts  where positional words go: [:key :value], or {:rest :paths}
+;;   :args->opts  where positional words go: [:key :value], {:rest :paths}, or
+;;                {:first [:host :dest] :rest :sources}
+;;   :after-dashes the key that gets every word after --, read as words, never options
 ;;   :spec        babashka.cli options; an option's help is its :description in the
 ;;                function's type, unless the row gives a :desc (CLI words: --flags, again)
 ;;   :needs       checked before :fn's namespace is loaded:
@@ -12,4 +14,5 @@
  {:word "files"   :commands "fun_bucket/cli/commands/files.edn"}
  {:word "version" :commands "fun_bucket/cli/commands/version.edn"}
  {:word "checks"  :commands "fun_bucket/cli/commands/checks.edn"}
- {:word "secret"  :commands "fun_bucket/cli/commands/secret.edn"}]
+ {:word "secret"  :commands "fun_bucket/cli/commands/secret.edn"}
+ {:word "ssh"     :commands "fun_bucket/cli/commands/ssh.edn"}]

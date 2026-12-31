@@ -13,7 +13,8 @@
             [fun-bucket.helpers.fake-github :as fake]
             [fun-bucket.helpers.test-dirs :as dirs]
             [fun-bucket.helpers.secret-store :as store]
-            [fun-bucket.helpers.test-repos :as repos]))
+            [fun-bucket.helpers.test-repos :as repos]
+            [fun-bucket.helpers.test-sshd :as sshd]))
 
 (def lazy-command
   {:cmds ["lazy" "shout"]
@@ -295,6 +296,17 @@
                     printed (with-out-str (output/spill! traced output))]
                 (is (str/includes? printed ":credential-source \"git-credential:github.com\""))
                 (is (not (str/includes? printed "from-store")))))))))))
+
+(deftest ssh-from-the-command-line
+  (sshd/with-sshd
+    (fn [{:keys [port host-key identity]}]
+      (let [reach ["ssh" "run" "127.0.0.1" "-p" (str port) "-i" identity "--host-key" host-key]
+            ran (fb (into reach ["--" "echo" "hi" "-n"]))
+            [traced output] (cli/run (commands/commands) (into reach ["--trace" "all" "--" "echo" "traced"]))
+            printed (with-out-str (output/spill! traced output))]
+        (is (= ["hi -n"] (:value ran)) (pr-str (:errors ran)))
+        (is (= ["traced"] (:value traced)))
+        (is (str/includes? printed "fun-bucket.ssh.impl.connection/ssh-options"))))))
 
 (deftest secret-sources
   (let [result (fb ["secret" "sources"])]

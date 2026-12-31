@@ -20,6 +20,15 @@
            (select-keys (:value (arguments/parse (command-of ["git" "config"]) ["repo" "o/r"])) [:key :value])))
     (is (= {:remote "origin" :branch "main"}
            (select-keys (:value (arguments/parse (command-of ["git" "push"]) ["origin" "main"])) [:remote :branch]))))
+  (testing "words after -- are words, never options (:after-dashes)"
+    (is (= {:host "fra1-01" :port 2222 :command ["ls" "-la" "--" "/srv"]}
+           (select-keys (:value (arguments/parse (command-of ["ssh" "run"])
+                                                 ["fra1-01" "-p" "2222" "--" "ls" "-la" "--" "/srv"]))
+                        [:host :port :command]))))
+  (testing "{:first [...] :rest k}: the first words, then the rest"
+    (is (= {:host "h" :dest "/srv/r" :sources ["a.jar" "conf/"] :delete true}
+           (select-keys (:value (arguments/parse (command-of ["ssh" "rsync"]) ["h" "/srv/r" "a.jar" "conf/" "--delete"]))
+                        [:host :dest :sources :delete]))))
   (testing "fb's own options, with their defaults"
     (is (= {:file [:logs :errors] :stack-frames 5}
            (select-keys (:value (arguments/parse (command-of ["git" "push"]) ["--file" "logs,errors"])) [:file :stack-frames]))))

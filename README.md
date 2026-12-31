@@ -105,6 +105,7 @@ result holds git's error.
 - [Files](docs/files.md): paths kept inside a folder, copying folders (never through links), emptying one, reading EDN
 - [Versions](docs/version.md): checking a version, finding and setting it in files
 - [Checks](docs/checks.md): running a list of commands, all of them, and reporting how they went
+- [ssh](docs/ssh.md): running commands on a host, sending files with rsync, reading and pinning its host key
 - [Secrets](docs/secrets.md): tokens from the environment, git's credential helper, the Linux keyring, the macOS Keychain or Windows Credential Manager
 - [Output](docs/output.md): formats (text, JSON lines, Elastic, OpenTelemetry), files, `--trace`
 

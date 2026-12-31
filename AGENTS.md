@@ -47,6 +47,9 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   github/core.clj       front door: request, api, create-issue (reads :credential-source); set-output,
                         add-summary, run-info, workflow-commit (GitHub Actions, from inside a run)
   secret/core.clj       front door of `fb secret`: check (found, never shown), sources (which work here)
+  ssh/core.clj          front door: run, rsync, keyscan (the ssh, rsync, ssh-keyscan programs; never prompting)
+  ssh/impl/             connection (ssh's options; a pinned host key and a key given as text, in private temporary
+                        files only while it runs), remote (run, rsync, keyscan), types
   github/impl/          settings (token, API address, repository), client (GitHub's address and headers over
                         _base http), api (any call from text), issues, actions (outputs, summary, run info),
                         workflow (which reusable workflow runs, at which commit: the job's OIDC token), types
@@ -61,18 +64,19 @@ test/                   mirrors src (front-door tests check options; the parts' 
   schema_check.clj      checks every call of a typed function against its type while the tests run (misusing: on
                         purpose, unchecked)
   fun_bucket/helpers/   fake_github (an in-memory GitHub), test_dirs, test_repos (real git repositories and bare
-                        remotes), secret_store (a throwaway git credential store)
+                        remotes), secret_store (a throwaway git credential store), test_sshd (a real sshd as you,
+                        on 127.0.0.1)
 cli/                    fb, the command line: its own babashka project (cli/bb.edn: tasks; cli/deps.edn: its paths
                         and the library, so a workflow can run fb from a commit, :deps/root "cli")
   src/fun_bucket/cli/core.clj          the runner: finds the command, parses, checks needs, loads the tool (traced with --trace), spills
   src/fun_bucket/cli/impl/             commands (the rows, finding one), help, options (fb's own), arguments (parsing),
                                        needs, tracing (what --trace records), output (spill with fb's options)
-  src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret) and the file
+  src/fun_bucket/cli/commands.edn      each top-level word (git, github, files, version, checks, secret, ssh) and the file
                                        of its commands, in help order
-  src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn: one row
+  src/fun_bucket/cli/commands/         git.edn, github.edn, files.edn, version.edn, checks.edn, secret.edn, ssh.edn: one row
                                        per command
   test/fun_bucket/cli/                 the CLI's tests, mirroring src (they reuse test/'s helpers)
-docs/                   for users: git.md, github.md, files.md, version.md, checks.md (the commands, in the CLI
+docs/                   for users: git.md, github.md, files.md, version.md, checks.md, ssh.md (the commands, in the CLI
                         and in Clojure), secrets.md, output.md (formats, files, --trace)
 bb/                     babashka scripts for developers (agent_config, lib_tests, types_sync: the end of each tool
                         function's docstring, from its type); bb.edn runs them
@@ -182,7 +186,8 @@ bash, so they don't depend on the platform's shell.
   under babashka; `*_jvm_test.clj` files are skipped), `bb test:cli` and
   `bb test:bb`. Tests never reach GitHub: they use `fake_github.clj`, and
   the git tests use real repositories in temporary directories (git must
-  be on PATH, as it is in the devenv shell and on GitHub's runners).
+  be on PATH, as it is in the devenv shell and on GitHub's runners). The ssh tests run a real sshd on
+  127.0.0.1 (openssh in the devenv shell, /usr/sbin/sshd on GitHub's runners).
 - Build the CLI: `bb build:cli` writes `target/fb.jar` and `target/fb`; in
   the devenv shell `fb` runs it. `bb --config cli/bb.edn fb ...` runs it
   from source.

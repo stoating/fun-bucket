@@ -11,7 +11,8 @@
             ["files" "check-paths"] ["files" "copy"] ["files" "empty-dir"] ["files" "read-edn"]
             ["version" "check"] ["version" "find"] ["version" "write"] ["version" "published"]
             ["checks" "run"] ["checks" "check"]
-            ["secret" "check"] ["secret" "sources"]]
+            ["secret" "check"] ["secret" "sources"]
+            ["ssh" "run"] ["ssh" "rsync"] ["ssh" "keyscan"]]
            (map :cmds (commands/commands)))))
   (testing "every row names a function, its words and a doc"
     (doseq [command (commands/commands)]

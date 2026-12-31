@@ -47,7 +47,9 @@ in {
       curl
       git
       lsof
+      openssh # fb ssh, and the sshd its tests run
       ripgrep
+      rsync
     ]
     # secret-tool, for fb's keyring secrets (Linux only)
     ++ lib.optionals pkgs.stdenv.isLinux [ libsecret ]
