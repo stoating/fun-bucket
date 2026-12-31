@@ -29,7 +29,10 @@ src/fun_bucket/           no loose files; in a concept's directory only core.clj
   _base/                the standard, reusable pieces every tool builds on (the _ keeps it first)
     types/core.clj      the types every tool shares (Dir, Lines, Secret, ...; options, bucket-of)
     input/core.clj      options (keyword args, checked), environment ({:trace false})
-    program/core.clj    run any program as a bucket; flag, option, after-dashes to build its args; installed?
+    program/core.clj    run any program as a bucket (options: env, stdin, timeout, stream to stderr); flag, option,
+                        after-dashes to build its args; installed?
+    program/impl/       process (ProcessBuilder: env with secrets revealed only there, stdin, output read as it
+                        comes, timeout that stops the program and its children)
     http/core.clj       call a JSON API as a bucket (request, json-text); the token's last stop (authorize);
                         :secret-answer marks an answer that is a secret (an OIDC token) as it arrives
     http/impl/          response: the answer as a bucket (value, log line, errors)

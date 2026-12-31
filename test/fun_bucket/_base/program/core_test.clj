@@ -1,5 +1,6 @@
 (ns fun-bucket.-base.program.core-test
   (:require [bucket :as b]
+            [bucket.log.secret :as secret]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [fun-bucket.-base.program.core :as program]
@@ -29,6 +30,40 @@
       (is (b/failed? result))
       (is (str/starts-with? (-> result :errors first :message)
                             "no-such-program-here could not be run (is it installed and on PATH?)")))))
+
+(deftest run-with-options
+  (testing ":env is set over the inherited environment, a marked value revealed only to the program"
+    (let [result (program/run ["sh" "-c" "test -n \"$PATH\" && echo \"$FB_ONE $(echo \"$FB_TWO\" | rev)\""] nil
+                              {:env {"FB_ONE" "one" "FB_TWO" (secret/mark "s3cr3t")}})]
+      (is (= ["one t3rc3s"] (:value result)))
+      (is (not (str/includes? (pr-str result) "s3cr3t")))))
+  (testing "a nil :env value removes the variable"
+    (is (= ["unset"] (:value (program/run ["sh" "-c" "echo ${HOME:-unset}"] nil {:env {"HOME" nil}})))))
+  (testing ":in is the program's stdin"
+    (is (= ["a" "b"] (:value (program/run ["cat"] nil {:in "a\nb\n"}))))
+    (is (= ["hidden"] (:value (program/run ["cat"] nil {:in (secret/mark "hidden")})))))
+  (testing "no :in: stdin is closed, so a reading program doesn't wait"
+    (is (= [] (:value (program/run ["cat"] nil {:timeout-ms 5000})))))
+  (testing "a program over :timeout-ms is stopped and fails the bucket, what it printed kept"
+    (let [started (System/nanoTime)
+          result (program/run ["sh" "-c" "echo before; sleep 10"] nil {:timeout-ms 200})
+          error-entry (first (:errors result))]
+      (is (b/failed? result))
+      (is (< (/ (- (System/nanoTime) started) 1e9) 5))
+      (is (= "sh -c timed out after 200 ms and was stopped" (:message error-entry)))
+      (is (:timeout error-entry))
+      (is (= "before\n" (:out error-entry)))))
+  (testing ":stream prints each line to stderr as well, and still collects it"
+    (let [printed (java.io.StringWriter.)
+          result (binding [*err* printed]
+                   (program/run ["sh" "-c" "echo out; echo err >&2"] nil {:stream true}))]
+      (is (= ["out"] (:value result)))
+      (is (= ["$ sh -c \"echo out; echo err >&2\"" "err"] (messages result)))
+      (is (= #{"out" "err"} (set (str/split-lines (str printed)))))))
+  (testing "without :stream nothing is printed"
+    (let [printed (java.io.StringWriter.)]
+      (binding [*err* printed] (program/run ["echo" "quiet"] nil))
+      (is (= "" (str printed))))))
 
 (deftest command-line
   (is (= "$ git commit -m \"two words\"" (program/command-line ["git" "commit" "-m" "two words"]))))

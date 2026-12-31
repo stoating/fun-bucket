@@ -1,11 +1,11 @@
 (ns fun-bucket.-base.program.core
-  "Run a program as a bucket: stdout the value, the command and stderr logged, a non-zero exit an error."
+  "Run a program as a bucket: stdout the value, the command and stderr logged, a non-zero exit or a timeout an error."
   (:require [bucket :as b]
             [bucket.core.type :as type]
             [bucket.log :as log]
             [clojure.java.io :as io]
-            [clojure.java.shell :as shell]
             [clojure.string :as str]
+            [fun-bucket.-base.program.impl.process :as process]
             [fun-bucket.-base.types.core :as t]))
 
 (defn flag
@@ -75,19 +75,29 @@
     (str (first command) " " (second command) " exited with " exit
          (if (str/blank? said) "" (str ": " said)))))
 
+(defn- timeout-message
+  {:malli/schema [:=> [:cat t/Command [:int {:min 1}]] :string]}
+  [command timeout-ms]
+  (str (first command) " " (second command) " timed out after " timeout-ms " ms and was stopped"))
+
 (defn- finished
-  {:malli/schema [:=> [:cat t/Command t/Ran] (t/bucket-of t/Lines)]}
-  [command {:keys [exit out err]}]
+  {:malli/schema [:=> [:cat t/Command t/Ran [:maybe [:int {:min 1}]]] (t/bucket-of t/Lines)]}
+  [command {:keys [exit out err timed-out]} timeout-ms]
   (let [started (log/info (b/grab nil) (command-line command))]
-    (if (zero? exit)
-      (-> started
-          (log-lines (output-lines err))
-          (b/stir-in (fn [_] (output-lines out))))
-      (b/fail started {:message (failure-message command exit out err)
-                       :exit exit
-                       :command command
-                       :out out
-                       :err err}))))
+    (cond
+      timed-out (b/fail started {:message (timeout-message command timeout-ms)
+                                 :timeout true
+                                 :command command
+                                 :out out
+                                 :err err})
+      (zero? exit) (-> started
+                       (log-lines (output-lines err))
+                       (b/stir-in (fn [_] (output-lines out))))
+      :else (b/fail started {:message (failure-message command exit out err)
+                             :exit exit
+                             :command command
+                             :out out
+                             :err err}))))
 
 (defn- not-started
   {:malli/schema [:=> [:cat t/Command t/Thrown] (t/bucket-of t/Lines)]}
@@ -100,10 +110,14 @@
                :exception failure})))
 
 (defn run
-  "Runs `command` (program and args, no shell) in `dir` (nil: here)."
-  {:malli/schema [:=> [:cat t/Command t/Dir] (t/bucket-of t/Lines)]}
-  [command dir]
-  (let [[result failure] (type/attempt (fn [] (apply shell/sh (concat command (when dir [:dir dir])))))]
-    (if failure
-      (not-started command failure)
-      (finished command result))))
+  "Runs `command` (program and args, no shell) in `dir` (nil: here); `options` add env, stdin, a timeout, streaming."
+  {:malli/schema [:function
+                  [:=> [:cat t/Command t/Dir] (t/bucket-of t/Lines)]
+                  [:=> [:cat t/Command t/Dir t/ProgramOptions] (t/bucket-of t/Lines)]]}
+  ([command dir]
+   (run command dir {}))
+  ([command dir options]
+   (let [[result failure] (type/attempt (fn [] (process/run command dir options)))]
+     (if failure
+       (not-started command failure)
+       (finished command result (:timeout-ms options))))))

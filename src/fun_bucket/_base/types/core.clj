@@ -93,8 +93,17 @@
   [:or :string [:map [:source [:or :keyword :string]] [:key :string]]])
 
 (def Ran
-  "What clojure.java.shell/sh returns."
-  [:map [:exit :int] [:out :string] [:err :string]])
+  "What a finished program left: its exit, what it printed; :timed-out when it was stopped."
+  [:map [:exit :int] [:out :string] [:err :string] [:timed-out {:optional true} :boolean]])
+
+(def ProgramOptions
+  "_base program's run options."
+  [:map
+   [:env {:optional true :description "Variables set over the inherited environment (nil: removed); values may be marked secret"}
+    [:map-of :string [:maybe [:or :string Secret]]]]
+   [:in {:optional true :description "Text given to the program on stdin (may be marked secret)"} [:or :string Secret]]
+   [:timeout-ms {:optional true :description "Stop the program after this many milliseconds, failing the bucket"} [:int {:min 1}]]
+   [:stream {:optional true :description "Also print each line to stderr as it arrives"} Flag]])
 
 (def Method
   "An HTTP method: :get, :post, ..."

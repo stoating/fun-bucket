@@ -43,13 +43,14 @@
 (deftest traced-namespaces
   (require 'fun-bucket.github.core 'fun-bucket.git.core)
   (is (= ['fun-bucket.-base.http.core 'fun-bucket.-base.http.impl.response 'fun-bucket.-base.input.core
-          'fun-bucket.-base.program.core 'fun-bucket.-base.secret.core 'fun-bucket.-base.secret.impl.reference
-          'fun-bucket.-base.secret.impl.sources 'fun-bucket.-base.secret.impl.windows
+          'fun-bucket.-base.program.core 'fun-bucket.-base.program.impl.process 'fun-bucket.-base.secret.core
+          'fun-bucket.-base.secret.impl.reference 'fun-bucket.-base.secret.impl.sources 'fun-bucket.-base.secret.impl.windows
           'fun-bucket.github.core 'fun-bucket.github.impl.actions 'fun-bucket.github.impl.api
           'fun-bucket.github.impl.client 'fun-bucket.github.impl.issues 'fun-bucket.github.impl.settings
           'fun-bucket.github.impl.workflow]
          (map ns-name (tracing/traced-namespaces 'fun-bucket.github.core/create-issue))))
-  (is (= ['fun-bucket.-base.input.core 'fun-bucket.-base.program.core 'fun-bucket.git.core
+  (is (= ['fun-bucket.-base.input.core 'fun-bucket.-base.program.core 'fun-bucket.-base.program.impl.process
+          'fun-bucket.git.core
           'fun-bucket.git.impl.changes 'fun-bucket.git.impl.command 'fun-bucket.git.impl.history
           'fun-bucket.git.impl.settings 'fun-bucket.git.impl.state]
          (map ns-name (tracing/traced-namespaces 'fun-bucket.git.core/add)))))
