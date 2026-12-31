@@ -107,6 +107,7 @@ result holds git's error.
 - [Checks](docs/checks.md): running a list of commands, all of them, and reporting how they went
 - [ssh](docs/ssh.md): running commands on a host, sending files with rsync, reading and pinning its host key
 - [nix](docs/nix.md): flake checks, builds, installing NixOS on a machine (nixos-anywhere), deploying it (deploy-rs)
+- [DigitalOcean](docs/digitalocean.md): droplets (create, wait, resize, delete, their address), SSH keys, DNS records
 - [Secrets](docs/secrets.md): tokens from the environment, git's credential helper, the Linux keyring, the macOS Keychain or Windows Credential Manager
 - [Output](docs/output.md): formats (text, JSON lines, Elastic, OpenTelemetry), files, `--trace`
 

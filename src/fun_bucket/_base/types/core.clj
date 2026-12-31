@@ -112,6 +112,14 @@
    [:host-key {:optional true} [:maybe HostKey]]
    [:connect-timeout {:optional true} [:maybe [:int {:min 1}]]]])
 
+(def WaitOptions
+  "_base wait's until: how long, how often, for what (the log's words)."
+  [:map
+   [:what :string]
+   [:timeout-ms [:int {:min 1}]]
+   [:interval-ms {:optional true} [:int {:min 0}]]
+   [:retry-failures {:optional true} :boolean]])
+
 (def ProgramOptions
   "_base program's run options."
   [:map

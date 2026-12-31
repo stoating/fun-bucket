@@ -1,0 +1,116 @@
+;; `fb digitalocean ...`: one row per command (fields: see ../commands.edn).
+[{:cmds ["account"]
+  :fn fun-bucket.digitalocean.core/account
+  :doc "Check the token: the account it belongs to"
+  :spec {:credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["api"]
+  :fn fun-bucket.digitalocean.core/api
+  :doc "Call any DigitalOcean API path: fb digitalocean api /v2/droplets"
+  :args->opts [:path]
+  :spec {:path {}
+         :method {}
+         :body {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "list"]
+  :fn fun-bucket.digitalocean.core/droplets
+  :doc "List droplets: fb digitalocean droplet list --tag nixos"
+  :spec {:tag {}
+         :name {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "get"]
+  :fn fun-bucket.digitalocean.core/droplet
+  :doc "Show a droplet: fb digitalocean droplet get <id>"
+  :args->opts [:id]
+  :spec {:id {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "create"]
+  :fn fun-bucket.digitalocean.core/droplet-create
+  :doc "Create a droplet: fb digitalocean droplet create fra1-02 --region fra1 --size s-1vcpu-2gb --image ubuntu-24-04-x64 --ssh-keys <id>"
+  :args->opts [:name]
+  :spec {:name {}
+         :region {}
+         :size {}
+         :image {}
+         :ssh-keys {:desc "An SSH key's id or fingerprint; give it again for more" :coerce []}
+         :tags {:desc "A tag; give it again for more" :coerce []}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "delete"]
+  :fn fun-bucket.digitalocean.core/droplet-delete
+  :doc "DELETE a droplet and its disk, for good: fb digitalocean droplet delete <id>"
+  :args->opts [:id]
+  :spec {:id {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "action"]
+  :fn fun-bucket.digitalocean.core/droplet-action
+  :doc "Power off, power on, resize, ... a droplet: fb digitalocean droplet action <id> resize --size s-1vcpu-1gb"
+  :args->opts [:id :type]
+  :spec {:id {}
+         :type {}
+         :size {}
+         :disk {:coerce :boolean}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "wait"]
+  :fn fun-bucket.digitalocean.core/wait-for-droplet
+  :doc "Wait until a droplet has a status (default: active): fb digitalocean droplet wait <id>"
+  :args->opts [:id]
+  :spec {:id {}
+         :status {}
+         :timeout-ms {:coerce :long}
+         :interval-ms {:coerce :long}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["droplet" "ipv4"]
+  :fn fun-bucket.digitalocean.core/public-ipv4
+  :doc "A droplet's public IPv4: address, gateway, prefix length"
+  :args->opts [:id]
+  :spec {:id {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["action" "wait"]
+  :fn fun-bucket.digitalocean.core/wait-for-action
+  :doc "Wait until an action has completed: fb digitalocean action wait <id>"
+  :args->opts [:id]
+  :spec {:id {}
+         :timeout-ms {:coerce :long}
+         :interval-ms {:coerce :long}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["ssh-key" "list"]
+  :fn fun-bucket.digitalocean.core/ssh-keys
+  :doc "List the account's SSH keys"
+  :spec {:credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["record" "list"]
+  :fn fun-bucket.digitalocean.core/records
+  :doc "List a domain's records: fb digitalocean record list stoating.com --type A"
+  :args->opts [:domain]
+  :spec {:domain {}
+         :type {}
+         :name {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["record" "set"]
+  :fn fun-bucket.digitalocean.core/record-set
+  :doc "Make one record hold a value: fb digitalocean record set stoating.com A staging 203.0.113.7"
+  :args->opts [:domain :type :name :data]
+  :spec {:domain {}
+         :type {}
+         :name {}
+         :data {}
+         :ttl {:coerce :long}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}
+
+ {:cmds ["record" "delete"]
+  :fn fun-bucket.digitalocean.core/record-delete
+  :doc "Delete a record: fb digitalocean record delete stoating.com <id>"
+  :args->opts [:domain :id]
+  :spec {:domain {}
+         :id {}
+         :credential-source {:desc "Read the token from source:key (env, git-credential, keyring, keychain, windows)"}}}]

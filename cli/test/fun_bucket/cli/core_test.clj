@@ -10,6 +10,7 @@
             [fun-bucket.cli.impl.commands :as commands]
             [fun-bucket.cli.impl.needs :as needs]
             [fun-bucket.cli.impl.output :as output]
+            [fun-bucket.helpers.fake-digitalocean :as fake-do]
             [fun-bucket.helpers.fake-github :as fake]
             [fun-bucket.helpers.test-dirs :as dirs]
             [fun-bucket.helpers.secret-store :as store]
@@ -307,6 +308,20 @@
         (is (= ["hi -n"] (:value ran)) (pr-str (:errors ran)))
         (is (= ["traced"] (:value traced)))
         (is (str/includes? printed "fun-bucket.-base.ssh.core/ssh-options"))))))
+
+(deftest digitalocean-from-the-command-line
+  (let [cloud (atom (fake-do/account {}))]
+    (fake-do/with-digitalocean cloud
+      (fn []
+        (let [created (fb ["digitalocean" "droplet" "create" "fra1-02" "--region" "fra1" "--size" "s-1vcpu-2gb"
+                           "--image" "ubuntu-24-04-x64" "--ssh-keys" "500" "--tags" "nixos"])
+              [listed output] (cli/run (commands/commands) ["digitalocean" "droplet" "list" "--tag" "nixos" "--trace"])
+              printed (with-out-str (output/spill! listed output))]
+          (is (= "fra1-02" (:name (:value created))) (pr-str (:errors created)))
+          (is (= [500] (-> @cloud :requests first :body :ssh_keys)))
+          (is (= ["fra1-02"] (map :name (:value listed))))
+          (is (str/includes? printed "fun-bucket.digitalocean.impl.client/request"))
+          (is (not (str/includes? printed fake-do/token))))))))
 
 (deftest secret-sources
   (let [result (fb ["secret" "sources"])]
